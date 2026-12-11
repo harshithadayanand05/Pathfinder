@@ -34,6 +34,9 @@ def badges(username, domains):
     finished = [d for d, s in done.items() if d in domains and len(s) == len(domains[d]["roadmap"])]
     tests = storage.count_results(username)
     chats = storage.activity_total(username, "chat")
+    interviews = storage.activity_total(username, "interview")
+    resumes = storage.activity_total(username, "resume")
+    goal = storage.get_goal(username)
 
     rules = [
         ("🧭", "Explorer", "Take the discovery test", tests >= 1),
@@ -45,5 +48,17 @@ def badges(username, domains):
         ("🔥", "3-Day Streak", "Be active 3 days in a row", streak >= 3),
         ("⚡", "7-Day Streak", "Be active 7 days in a row", streak >= 7),
         ("💬", "Curious Mind", "Ask the AI mentor 3 questions", chats >= 3),
+        ("🎤", "Interview Ready", "Get feedback on 5 interview answers", interviews >= 5),
+        ("📄", "Resume Polished", "Get your resume reviewed", resumes >= 1),
+        ("🎯", "Goal Setter", "Set a career goal with a date", goal is not None),
     ]
     return [{"icon": i, "name": n, "how": h, "earned": e} for i, n, h, e in rules]
+
+
+def points(username, domains):
+    """Leaderboard points: 10 per roadmap step, 20 per test (max 3), 5 per active day, 15 per badge."""
+    steps = sum(len(s) for s in storage.all_done_steps(username).values())
+    tests = min(storage.count_results(username), 3)
+    days = len(storage.active_days(username))
+    earned = sum(b["earned"] for b in badges(username, domains))
+    return 10 * steps + 20 * tests + 5 * days + 15 * earned

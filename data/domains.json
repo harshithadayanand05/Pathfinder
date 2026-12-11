@@ -16,32 +16,63 @@
     "roadmap": [
       {
         "step": "Learn one language well (Python or Java)",
-        "resource": "https://cs50.harvard.edu/python/"
+        "resource": "https://cs50.harvard.edu/python/",
+        "hours": 40
       },
       {
         "step": "Data Structures and Algorithms basics",
-        "resource": "https://www.geeksforgeeks.org/dsa/dsa-tutorial-learn-data-structures-and-algorithms/"
+        "resource": "https://www.geeksforgeeks.org/dsa/dsa-tutorial-learn-data-structures-and-algorithms/",
+        "hours": 60
       },
       {
         "step": "Git and GitHub",
-        "resource": "https://docs.github.com/en/get-started"
+        "resource": "https://docs.github.com/en/get-started",
+        "hours": 8
       },
       {
         "step": "Web basics: HTML, CSS, JavaScript",
-        "resource": "https://developer.mozilla.org/en-US/docs/Learn"
+        "resource": "https://developer.mozilla.org/en-US/docs/Learn",
+        "hours": 30
       },
       {
         "step": "Backend framework (Flask, FastAPI or Spring Boot) + SQL database",
-        "resource": "https://roadmap.sh/backend"
+        "resource": "https://roadmap.sh/backend",
+        "hours": 50
       },
       {
         "step": "Build and deploy 2 full projects",
-        "resource": "https://roadmap.sh/projects"
+        "resource": "https://roadmap.sh/projects",
+        "hours": 80
       },
       {
         "step": "Practice interview problems (LeetCode)",
-        "resource": "https://leetcode.com/problemset/"
+        "resource": "https://leetcode.com/problemset/",
+        "hours": 60
       }
+    ],
+    "levels": {
+      "coding": 5,
+      "math": 3,
+      "creativity": 3,
+      "people": 2
+    },
+    "projects": {
+      "Beginner": [
+        "To-do app with login",
+        "Personal portfolio website"
+      ],
+      "Intermediate": [
+        "URL shortener with analytics",
+        "Real-time chat app"
+      ],
+      "Advanced": [
+        "Mini e-commerce site with payments (test mode)",
+        "Job-portal backend with REST API"
+      ]
+    },
+    "certs": [
+      "Oracle Java SE Certification",
+      "Meta Back-End Developer (Coursera)"
     ]
   },
   "aiml": {
@@ -61,28 +92,58 @@
     "roadmap": [
       {
         "step": "Python + NumPy + pandas",
-        "resource": "https://www.kaggle.com/learn/pandas"
+        "resource": "https://www.kaggle.com/learn/pandas",
+        "hours": 30
       },
       {
         "step": "Math for ML: linear algebra, probability, statistics",
-        "resource": "https://www.khanacademy.org/math/statistics-probability"
+        "resource": "https://www.khanacademy.org/math/statistics-probability",
+        "hours": 50
       },
       {
         "step": "Machine learning basics with scikit-learn",
-        "resource": "https://www.kaggle.com/learn/intro-to-machine-learning"
+        "resource": "https://www.kaggle.com/learn/intro-to-machine-learning",
+        "hours": 50
       },
       {
         "step": "Deep learning basics (neural networks)",
-        "resource": "https://www.kaggle.com/learn/intro-to-deep-learning"
+        "resource": "https://www.kaggle.com/learn/intro-to-deep-learning",
+        "hours": 50
       },
       {
         "step": "Generative AI: LLM APIs, prompts, RAG",
-        "resource": "https://roadmap.sh/ai-engineer"
+        "resource": "https://roadmap.sh/ai-engineer",
+        "hours": 40
       },
       {
         "step": "Build and deploy 2 ML projects",
-        "resource": "https://www.kaggle.com/competitions"
+        "resource": "https://www.kaggle.com/competitions",
+        "hours": 80
       }
+    ],
+    "levels": {
+      "coding": 4,
+      "math": 5,
+      "creativity": 3,
+      "people": 2
+    },
+    "projects": {
+      "Beginner": [
+        "House price predictor",
+        "Movie recommender"
+      ],
+      "Intermediate": [
+        "Fake news classifier",
+        "Image classifier with CNN"
+      ],
+      "Advanced": [
+        "RAG chatbot over your notes",
+        "Deploy an ML model as an API"
+      ]
+    },
+    "certs": [
+      "Google Professional Machine Learning Engineer",
+      "Microsoft Azure AI Fundamentals (AI-900)"
     ]
   },
   "data": {
@@ -102,28 +163,58 @@
     "roadmap": [
       {
         "step": "Excel: formulas, pivot tables, charts",
-        "resource": "https://support.microsoft.com/en-us/excel"
+        "resource": "https://support.microsoft.com/en-us/excel",
+        "hours": 25
       },
       {
         "step": "SQL for data",
-        "resource": "https://www.kaggle.com/learn/intro-to-sql"
+        "resource": "https://www.kaggle.com/learn/intro-to-sql",
+        "hours": 30
       },
       {
         "step": "Statistics basics",
-        "resource": "https://www.khanacademy.org/math/statistics-probability"
+        "resource": "https://www.khanacademy.org/math/statistics-probability",
+        "hours": 30
       },
       {
         "step": "Power BI or Tableau dashboards",
-        "resource": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi"
+        "resource": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+        "hours": 35
       },
       {
         "step": "Python for data (pandas)",
-        "resource": "https://www.kaggle.com/learn/pandas"
+        "resource": "https://www.kaggle.com/learn/pandas",
+        "hours": 30
       },
       {
         "step": "3 portfolio dashboards on real datasets",
-        "resource": "https://www.kaggle.com/datasets"
+        "resource": "https://www.kaggle.com/datasets",
+        "hours": 50
       }
+    ],
+    "levels": {
+      "coding": 2,
+      "math": 4,
+      "creativity": 3,
+      "people": 3
+    },
+    "projects": {
+      "Beginner": [
+        "Excel sales dashboard",
+        "Cricket stats analysis"
+      ],
+      "Intermediate": [
+        "Power BI HR attrition dashboard",
+        "SQL analysis of an e-commerce dataset"
+      ],
+      "Advanced": [
+        "End-to-end analytics project with Python + SQL + dashboard",
+        "Customer segmentation report"
+      ]
+    },
+    "certs": [
+      "Google Data Analytics Certificate",
+      "Microsoft Power BI Data Analyst (PL-300)"
     ]
   },
   "cloud": {
@@ -143,32 +234,63 @@
     "roadmap": [
       {
         "step": "Linux command line basics",
-        "resource": "https://linuxjourney.com/"
+        "resource": "https://linuxjourney.com/",
+        "hours": 25
       },
       {
         "step": "Networking basics (IP, DNS, HTTP)",
-        "resource": "https://roadmap.sh/devops"
+        "resource": "https://roadmap.sh/devops",
+        "hours": 20
       },
       {
         "step": "Scripting with Bash or Python",
-        "resource": "https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/"
+        "resource": "https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/",
+        "hours": 25
       },
       {
         "step": "Docker containers",
-        "resource": "https://docs.docker.com/get-started/"
+        "resource": "https://docs.docker.com/get-started/",
+        "hours": 25
       },
       {
         "step": "One cloud platform (AWS, Azure or GCP)",
-        "resource": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/"
+        "resource": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/",
+        "hours": 50
       },
       {
         "step": "CI/CD with GitHub Actions",
-        "resource": "https://docs.github.com/en/actions"
+        "resource": "https://docs.github.com/en/actions",
+        "hours": 25
       },
       {
         "step": "Kubernetes basics",
-        "resource": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+        "resource": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+        "hours": 40
       }
+    ],
+    "levels": {
+      "coding": 3,
+      "math": 2,
+      "creativity": 2,
+      "people": 2
+    },
+    "projects": {
+      "Beginner": [
+        "Host a static website on the cloud",
+        "Linux server setup with a web server"
+      ],
+      "Intermediate": [
+        "Dockerise a web app",
+        "CI/CD pipeline with GitHub Actions"
+      ],
+      "Advanced": [
+        "Deploy an app on Kubernetes",
+        "Infrastructure as code with Terraform"
+      ]
+    },
+    "certs": [
+      "AWS Certified Cloud Practitioner",
+      "Microsoft Azure Fundamentals (AZ-900)"
     ]
   },
   "security": {
@@ -188,39 +310,70 @@
     "roadmap": [
       {
         "step": "Networking fundamentals",
-        "resource": "https://roadmap.sh/cyber-security"
+        "resource": "https://roadmap.sh/cyber-security",
+        "hours": 30
       },
       {
         "step": "Linux basics",
-        "resource": "https://linuxjourney.com/"
+        "resource": "https://linuxjourney.com/",
+        "hours": 25
       },
       {
         "step": "Security basics and common attacks (OWASP Top 10)",
-        "resource": "https://owasp.org/www-project-top-ten/"
+        "resource": "https://owasp.org/www-project-top-ten/",
+        "hours": 30
       },
       {
         "step": "Hands-on practice labs",
-        "resource": "https://tryhackme.com/"
+        "resource": "https://tryhackme.com/",
+        "hours": 50
       },
       {
         "step": "Web app security testing",
-        "resource": "https://portswigger.net/web-security"
+        "resource": "https://portswigger.net/web-security",
+        "hours": 50
       },
       {
         "step": "Capture The Flag (CTF) challenges",
-        "resource": "https://picoctf.org/"
+        "resource": "https://picoctf.org/",
+        "hours": 40
       },
       {
         "step": "Beginner certification (e.g. CompTIA Security+)",
-        "resource": "https://www.comptia.org/certifications/security"
+        "resource": "https://www.comptia.org/certifications/security",
+        "hours": 60
       }
+    ],
+    "levels": {
+      "coding": 3,
+      "math": 2,
+      "creativity": 3,
+      "people": 2
+    },
+    "projects": {
+      "Beginner": [
+        "Password strength checker",
+        "Phishing email awareness quiz"
+      ],
+      "Intermediate": [
+        "Port scanner in Python",
+        "Write-ups of 10 TryHackMe rooms"
+      ],
+      "Advanced": [
+        "Intrusion detection with log analysis",
+        "Web app vulnerability scan report"
+      ]
+    },
+    "certs": [
+      "CompTIA Security+",
+      "EC-Council Certified Ethical Hacker (CEH)"
     ]
   },
   "mobile": {
     "name": "Mobile App Development",
     "short": "Mobile",
     "icon": "📱",
-    "color": "#7048E8",
+    "color": "#1098AD",
     "category": "Engineering",
     "about": "Build Android and iOS apps that people carry in their pockets.",
     "day_in_life": "Designing a new app screen in code, connecting it to a backend API, testing on different phones and publishing an update.",
@@ -233,28 +386,58 @@
     "roadmap": [
       {
         "step": "Programming basics in Kotlin or Dart",
-        "resource": "https://developer.android.com/kotlin/first"
+        "resource": "https://developer.android.com/kotlin/first",
+        "hours": 35
       },
       {
         "step": "Android with Jetpack Compose, or Flutter",
-        "resource": "https://developer.android.com/courses"
+        "resource": "https://developer.android.com/courses",
+        "hours": 50
       },
       {
         "step": "Layouts, navigation and state",
-        "resource": "https://docs.flutter.dev/get-started"
+        "resource": "https://docs.flutter.dev/get-started",
+        "hours": 30
       },
       {
         "step": "Calling APIs and storing data (Firebase)",
-        "resource": "https://firebase.google.com/docs"
+        "resource": "https://firebase.google.com/docs",
+        "hours": 30
       },
       {
         "step": "Publish an app (Play Store or APK on GitHub)",
-        "resource": "https://developer.android.com/studio/publish"
+        "resource": "https://developer.android.com/studio/publish",
+        "hours": 15
       },
       {
         "step": "Build 2 complete apps",
-        "resource": "https://roadmap.sh/android"
+        "resource": "https://roadmap.sh/android",
+        "hours": 80
       }
+    ],
+    "levels": {
+      "coding": 4,
+      "math": 2,
+      "creativity": 4,
+      "people": 2
+    },
+    "projects": {
+      "Beginner": [
+        "Expense tracker app",
+        "Notes app"
+      ],
+      "Intermediate": [
+        "Weather app using an API",
+        "Campus events app with Firebase"
+      ],
+      "Advanced": [
+        "Food ordering app with payments (test mode)",
+        "Offline-first study planner"
+      ]
+    },
+    "certs": [
+      "Google Associate Android Developer",
+      "Meta Android Developer (Coursera)"
     ]
   },
   "design": {
@@ -274,28 +457,58 @@
     "roadmap": [
       {
         "step": "Design basics: color, typography, layout",
-        "resource": "https://www.canva.com/learn/design-elements-principles/"
+        "resource": "https://www.canva.com/learn/design-elements-principles/",
+        "hours": 20
       },
       {
         "step": "Learn Figma",
-        "resource": "https://help.figma.com/hc/en-us"
+        "resource": "https://help.figma.com/hc/en-us",
+        "hours": 25
       },
       {
         "step": "UX research and user personas",
-        "resource": "https://www.nngroup.com/articles/"
+        "resource": "https://www.nngroup.com/articles/",
+        "hours": 25
       },
       {
         "step": "Wireframes and prototypes",
-        "resource": "https://help.figma.com/hc/en-us"
+        "resource": "https://help.figma.com/hc/en-us",
+        "hours": 30
       },
       {
         "step": "Redesign 3 real apps as practice",
-        "resource": "https://www.figma.com/community"
+        "resource": "https://www.figma.com/community",
+        "hours": 40
       },
       {
         "step": "Build a portfolio (Behance or Dribbble)",
-        "resource": "https://www.behance.net/"
+        "resource": "https://www.behance.net/",
+        "hours": 25
       }
+    ],
+    "levels": {
+      "coding": 1,
+      "math": 1,
+      "creativity": 5,
+      "people": 4
+    },
+    "projects": {
+      "Beginner": [
+        "Redesign your college website homepage",
+        "Design a music app screen"
+      ],
+      "Intermediate": [
+        "Full food-delivery app prototype",
+        "Usability test of a popular app"
+      ],
+      "Advanced": [
+        "Design system with components",
+        "Case study with research, prototype and testing"
+      ]
+    },
+    "certs": [
+      "Google UX Design Certificate",
+      "Interaction Design Foundation courses"
     ]
   },
   "testing": {
@@ -315,28 +528,58 @@
     "roadmap": [
       {
         "step": "Testing fundamentals (types of testing, SDLC)",
-        "resource": "https://roadmap.sh/qa"
+        "resource": "https://roadmap.sh/qa",
+        "hours": 20
       },
       {
         "step": "Writing test cases and bug reports",
-        "resource": "https://www.guru99.com/software-testing.html"
+        "resource": "https://www.guru99.com/software-testing.html",
+        "hours": 20
       },
       {
         "step": "One language for automation (Python or Java)",
-        "resource": "https://cs50.harvard.edu/python/"
+        "resource": "https://cs50.harvard.edu/python/",
+        "hours": 35
       },
       {
         "step": "Selenium or Playwright web automation",
-        "resource": "https://playwright.dev/python/docs/intro"
+        "resource": "https://playwright.dev/python/docs/intro",
+        "hours": 40
       },
       {
         "step": "API testing with Postman",
-        "resource": "https://learning.postman.com/"
+        "resource": "https://learning.postman.com/",
+        "hours": 20
       },
       {
         "step": "Automate tests for one of your own projects",
-        "resource": "https://docs.pytest.org/"
+        "resource": "https://docs.pytest.org/",
+        "hours": 30
       }
+    ],
+    "levels": {
+      "coding": 3,
+      "math": 2,
+      "creativity": 2,
+      "people": 3
+    },
+    "projects": {
+      "Beginner": [
+        "Test cases for a login page",
+        "Bug report collection for a real app"
+      ],
+      "Intermediate": [
+        "Selenium/Playwright tests for a demo site",
+        "Postman API test suite"
+      ],
+      "Advanced": [
+        "Automation framework with reports",
+        "CI pipeline that runs your tests"
+      ]
+    },
+    "certs": [
+      "ISTQB Foundation Level",
+      "Postman API Fundamentals Student Expert"
     ]
   },
   "business": {
@@ -356,28 +599,58 @@
     "roadmap": [
       {
         "step": "Business analysis basics and requirements",
-        "resource": "https://roadmap.sh/product-manager"
+        "resource": "https://roadmap.sh/product-manager",
+        "hours": 25
       },
       {
         "step": "Excel and SQL for analysis",
-        "resource": "https://www.kaggle.com/learn/intro-to-sql"
+        "resource": "https://www.kaggle.com/learn/intro-to-sql",
+        "hours": 30
       },
       {
         "step": "User stories, wireframes and flowcharts",
-        "resource": "https://www.atlassian.com/agile/project-management/user-stories"
+        "resource": "https://www.atlassian.com/agile/project-management/user-stories",
+        "hours": 20
       },
       {
         "step": "Agile and Scrum",
-        "resource": "https://www.atlassian.com/agile"
+        "resource": "https://www.atlassian.com/agile",
+        "hours": 15
       },
       {
         "step": "Product case studies (analyse 3 apps you use)",
-        "resource": "https://www.productplan.com/learn/"
+        "resource": "https://www.productplan.com/learn/",
+        "hours": 25
       },
       {
         "step": "Write a product requirements doc for your own idea",
-        "resource": "https://www.atlassian.com/agile/product-management/requirements"
+        "resource": "https://www.atlassian.com/agile/product-management/requirements",
+        "hours": 20
       }
+    ],
+    "levels": {
+      "coding": 1,
+      "math": 3,
+      "creativity": 3,
+      "people": 5
+    },
+    "projects": {
+      "Beginner": [
+        "Product teardown of an app you use",
+        "User survey and insights report"
+      ],
+      "Intermediate": [
+        "Requirements doc for a new feature",
+        "Funnel analysis of sample app data"
+      ],
+      "Advanced": [
+        "Full product case study with metrics",
+        "Launch plan for your own app idea"
+      ]
+    },
+    "certs": [
+      "IIBA Entry Certificate in Business Analysis (ECBA)",
+      "Scrum.org Professional Scrum Master I"
     ]
   },
   "marketing": {
@@ -397,28 +670,58 @@
     "roadmap": [
       {
         "step": "Digital marketing fundamentals",
-        "resource": "https://skillshop.withgoogle.com/"
+        "resource": "https://skillshop.withgoogle.com/",
+        "hours": 20
       },
       {
         "step": "Social media marketing",
-        "resource": "https://www.facebook.com/business/learn"
+        "resource": "https://www.facebook.com/business/learn",
+        "hours": 20
       },
       {
         "step": "SEO basics",
-        "resource": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+        "resource": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+        "hours": 20
       },
       {
         "step": "Content writing",
-        "resource": "https://academy.hubspot.com/courses/content-marketing"
+        "resource": "https://academy.hubspot.com/courses/content-marketing",
+        "hours": 25
       },
       {
         "step": "Google Analytics",
-        "resource": "https://skillshop.withgoogle.com/"
+        "resource": "https://skillshop.withgoogle.com/",
+        "hours": 20
       },
       {
         "step": "Run a real page or blog for 2 months and track results",
-        "resource": "https://academy.hubspot.com/"
+        "resource": "https://academy.hubspot.com/",
+        "hours": 60
       }
+    ],
+    "levels": {
+      "coding": 1,
+      "math": 2,
+      "creativity": 5,
+      "people": 5
+    },
+    "projects": {
+      "Beginner": [
+        "Grow an Instagram page for a club",
+        "Write 5 blog posts with SEO"
+      ],
+      "Intermediate": [
+        "Run a small ad campaign and report results",
+        "Email newsletter for an event"
+      ],
+      "Advanced": [
+        "Full marketing plan for a startup",
+        "SEO audit of a real website"
+      ]
+    },
+    "certs": [
+      "Google Digital Marketing & E-commerce Certificate",
+      "HubSpot Content Marketing Certification"
     ]
   },
   "finance": {
@@ -438,28 +741,58 @@
     "roadmap": [
       {
         "step": "Accounting basics (balance sheet, P&L)",
-        "resource": "https://www.khanacademy.org/economics-finance-domain"
+        "resource": "https://www.khanacademy.org/economics-finance-domain",
+        "hours": 30
       },
       {
         "step": "Excel for finance",
-        "resource": "https://support.microsoft.com/en-us/excel"
+        "resource": "https://support.microsoft.com/en-us/excel",
+        "hours": 25
       },
       {
         "step": "Personal finance and investing basics",
-        "resource": "https://www.investopedia.com/"
+        "resource": "https://www.investopedia.com/",
+        "hours": 20
       },
       {
         "step": "Financial statement analysis",
-        "resource": "https://corporatefinanceinstitute.com/resources/"
+        "resource": "https://corporatefinanceinstitute.com/resources/",
+        "hours": 35
       },
       {
         "step": "Financial modelling project",
-        "resource": "https://corporatefinanceinstitute.com/resources/"
+        "resource": "https://corporatefinanceinstitute.com/resources/",
+        "hours": 40
       },
       {
         "step": "Explore certifications (CA, CFA, NISM)",
-        "resource": "https://www.cfainstitute.org/"
+        "resource": "https://www.cfainstitute.org/",
+        "hours": 20
       }
+    ],
+    "levels": {
+      "coding": 1,
+      "math": 4,
+      "creativity": 2,
+      "people": 3
+    },
+    "projects": {
+      "Beginner": [
+        "Personal budget tracker in Excel",
+        "Compare 3 mutual funds"
+      ],
+      "Intermediate": [
+        "Analyse a listed company's financial statements",
+        "Loan EMI calculator"
+      ],
+      "Advanced": [
+        "Financial model of a company",
+        "Stock portfolio tracker with returns analysis"
+      ]
+    },
+    "certs": [
+      "NISM certifications (SEBI)",
+      "CFA Program Level I"
     ]
   }
 }

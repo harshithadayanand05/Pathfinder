@@ -13,8 +13,18 @@ and keeps them going with streaks and badges. Built for **all streams**, not onl
 - 🎯 **Top 3 matches** with reasons, "a day in this job", and a **radar chart** of all domains
 - 🗺️ **Roadmaps** with free resources, key skills and a progress tracker
 - 💬 **AI Career Mentor** (Google Gemini) that knows the student's top matches
-- 🔥 **Daily streaks** and 🏅 **9 achievement badges**
-- 🏠 **Dashboard** with stats and quick next steps
+- 🔥 **Daily streaks** and 🏅 **12 achievement badges**
+- 🏠 **Dashboard** with stats, your goal countdown and quick next steps
+- 📤 **Shareable result card** (PNG) for WhatsApp, Instagram or LinkedIn
+- 🚫 **"Not for you" list** and 📈 **history chart** of how your matches change across tests
+- 🧰 **Explore & Compare**: domains side by side (coding, math, creativity, people skills, roadmap hours),
+  with beginner → advanced **project ideas** and **certifications**
+- 📅 **Study planner**: hours per day → finish date for every remaining roadmap step
+- 🎯 **Goal setting** with a deadline and on-track warning
+- 🎤 **AI mock interviews**: domain + level, answer, get a score, feedback and a model answer
+- 📄 **AI resume check**: upload a PDF, get a fit score, missing skills and improved lines
+- 🏆 **Leaderboard** (everyone or your college) with points
+- 📊 **College Insights** dashboard for placement officers (admin only) with CSV export
 
 **Domains:** SDE · AI/ML · Data Analytics · Cloud & DevOps · Cybersecurity · Mobile Apps ·
 UI/UX Design · Software Testing · Business/Product Analyst · Digital Marketing · Finance & Accounting
@@ -23,7 +33,7 @@ UI/UX Design · Software Testing · Business/Product Analyst · Digital Marketin
 `score = 40% interest quiz + 30% tasks correct + 30% enjoyment` — see `src/scoring.py`.
 
 ## Tech stack
-Python · Streamlit · SQLite · Plotly · Google Gemini API (google-genai)
+Python · Streamlit · SQLite · Plotly · Pillow · pypdf · Google Gemini API (google-genai)
 
 ## Project structure
 ```
@@ -36,7 +46,9 @@ pathfinder/
 │   ├── auth.py             # sign-up / login with hashed passwords
 │   ├── chatbot.py          # AI mentor (Gemini)
 │   ├── data_loader.py      # reads the JSON files
-│   ├── gamification.py     # streaks and badges
+│   ├── gamification.py     # streaks, badges and points
+│   ├── planner.py          # study planner dates
+│   ├── sharecard.py        # PNG result card
 │   ├── scoring.py          # match % calculation
 │   ├── storage.py          # SQLite: users, results, progress, activity
 │   └── ui.py               # styling, cards, radar chart
@@ -61,6 +73,12 @@ streamlit run app.py
 
 `secrets.toml` is in `.gitignore`, so your key never goes to GitHub.
 
+### Turn on College Insights (admin)
+Add your username(s) to `secrets.toml`:
+```toml
+ADMIN_USERS = "your_username, another_admin"
+```
+
 ## Add a new domain
 1. Add it to `data/domains.json`
 2. Add 2 mini tasks for it in `data/questions.json` → `tasks`
@@ -68,6 +86,5 @@ streamlit run app.py
 
 ## Planned
 - [ ] Cloud database (Firebase / Supabase) so data survives redeploys
-- [ ] Salary ranges and companies hiring per domain
-- [ ] College admin dashboard
+- [ ] Salary ranges and companies hiring per domain (from a verified source)
 - [ ] Hindi / regional language support

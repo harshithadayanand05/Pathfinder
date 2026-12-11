@@ -20,6 +20,14 @@ def init_db():
             salt TEXT NOT NULL,
             pw_hash TEXT NOT NULL,
             created_at TEXT NOT NULL)""")
+        cols = [r[1] for r in con.execute("PRAGMA table_info(users)")]
+        if "college" not in cols:  # added in v3
+            con.execute("ALTER TABLE users ADD COLUMN college TEXT")
+        con.execute("""CREATE TABLE IF NOT EXISTS goals (
+            username TEXT PRIMARY KEY,
+            text TEXT NOT NULL,
+            domain TEXT,
+            target_date TEXT NOT NULL)""")
         con.execute("""CREATE TABLE IF NOT EXISTS results (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT NOT NULL,
@@ -40,11 +48,19 @@ def init_db():
 
 
 # ---------- users ----------
-def create_user(username, display_name, stream, salt, pw_hash):
+def create_user(username, display_name, stream, salt, pw_hash, college=None):
     with _connect() as con:
-        con.execute("INSERT INTO users VALUES (?, ?, ?, ?, ?, ?)",
+        con.execute("""INSERT INTO users (username, display_name, stream, salt, pw_hash, created_at, college)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
                     (username, display_name, stream, salt, pw_hash,
-                     datetime.now().isoformat(timespec="seconds")))
+                     datetime.now().isoformat(timespec="seconds"), college))
+
+
+def all_users():
+    with _connect() as con:
+        con.row_factory = sqlite3.Row
+        rows = con.execute("SELECT username, display_name, stream, college, created_at FROM users").fetchall()
+    return [dict(r) for r in rows]
 
 
 def get_user(username):
@@ -66,6 +82,14 @@ def latest_result(username):
         row = con.execute("SELECT scores FROM results WHERE username = ? ORDER BY id DESC LIMIT 1",
                           (username,)).fetchone()
     return json.loads(row[0]) if row else None
+
+
+def result_history(username):
+    """All past results, oldest first: list of (created_at, scores dict)."""
+    with _connect() as con:
+        rows = con.execute("SELECT created_at, scores FROM results WHERE username = ? ORDER BY id",
+                           (username,)).fetchall()
+    return [(c, json.loads(s)) for c, s in rows]
 
 
 def count_results(username):
@@ -119,3 +143,23 @@ def activity_total(username, kind):
         row = con.execute("SELECT COALESCE(SUM(count), 0) FROM activity WHERE username = ? AND kind = ?",
                           (username, kind)).fetchone()
     return row[0]
+
+
+# ---------- goals ----------
+def set_goal(username, text, domain, target_date):
+    with _connect() as con:
+        con.execute("""INSERT INTO goals VALUES (?, ?, ?, ?)
+                       ON CONFLICT(username) DO UPDATE SET text = excluded.text, domain = excluded.domain,
+                       target_date = excluded.target_date""",
+                    (username, text, domain, target_date.isoformat()))
+
+
+def get_goal(username):
+    with _connect() as con:
+        row = con.execute("SELECT text, domain, target_date FROM goals WHERE username = ?", (username,)).fetchone()
+    return {"text": row[0], "domain": row[1], "target_date": date.fromisoformat(row[2])} if row else None
+
+
+def clear_goal(username):
+    with _connect() as con:
+        con.execute("DELETE FROM goals WHERE username = ?", (username,))

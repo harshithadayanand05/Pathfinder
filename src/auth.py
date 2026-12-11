@@ -13,7 +13,7 @@ def _hash(password, salt):
     return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), ITERATIONS).hex()
 
 
-def sign_up(username, display_name, stream, password):
+def sign_up(username, display_name, stream, password, college=None):
     """Returns (ok, message)."""
     username = username.strip().lower()
     if not re.fullmatch(r"[a-z0-9_]{3,20}", username):
@@ -25,7 +25,8 @@ def sign_up(username, display_name, stream, password):
     if storage.get_user(username):
         return False, "That username is taken. Try another one."
     salt = secrets.token_hex(16)
-    storage.create_user(username, display_name.strip(), stream, salt, _hash(password, salt))
+    storage.create_user(username, display_name.strip(), stream, salt, _hash(password, salt),
+                        (college or "").strip() or None)
     return True, "Account created!"
 
 
