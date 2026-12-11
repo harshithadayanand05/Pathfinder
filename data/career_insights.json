@@ -2,11 +2,6 @@
  "meta": {
   "updated": "2026-12",
   "sources": {
-   "bls": {
-    "name": "US Bureau of Labor Statistics, Occupational Outlook Handbook",
-    "detail": "Median annual pay (May 2025) and employment projections (2025–35). US figures in US dollars.",
-    "url": "https://www.bls.gov/ooh/"
-   },
    "msr": {
     "name": "Microsoft Research, 'Working with AI: Measuring the Applicability of Generative AI to Occupations' (Tomlinson et al.)",
     "detail": "AI applicability score per occupation, built from 200k real Bing Copilot conversations. Dataset v1.1, CC BY 4.0.",
@@ -20,6 +15,26 @@
    "wef_skills": {
     "name": "World Economic Forum, Future of Jobs Report 2025, Skills outlook",
     "url": "https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/3-skills-outlook/"
+   },
+   "naukri_fy26": {
+    "name": "Naukri JobSpeak, March 2026",
+    "url": "https://www.naukri.com/blog/naukri-jobspeak-march-26-records-a-9-rise-in-white-collar-hiring-as-fy26-closes-at-8-the-strongest-job-growth-in-three-years/"
+   },
+   "naukri_jul25": {
+    "name": "Naukri JobSpeak, July 2025",
+    "url": "https://www.naukri.com/blog/understanding-hiring-trends-with-naukri-jobspeak-report-aug-2025/amp"
+   },
+   "foundit_it26": {
+    "name": "foundit Insights Tracker (IT hiring), 2026, via YourStory",
+    "url": "https://www.yourstory.com/2026/05/ai-cloud-and-cybersecurity-driving-it-jobs-demand-says-foundit-report"
+   },
+   "foundit_25": {
+    "name": "foundit Insights Tracker, Annual Trends 2025",
+    "url": "https://www.foundit.in/career-advice/wp-content/uploads/2025/12/foundit-Insights-Tracker-Annual-Trends-2025-1.pdf"
+   },
+   "quess_25": {
+    "name": "Quess Corp, IT Workforce Trends in India 2025, via IANS",
+    "url": "https://newsable.asianetnews.com/amp/business/india-it-hiring-soars-in-2025-18m-jobs-midlevel-pros-in-demand-articleshow-fo69o7l"
    }
   },
   "ai_score_range": {
@@ -46,19 +61,40 @@
   ],
   "wef_skill_instability": "39% of workers' existing skill sets are expected to be transformed or become outdated over 2025–2030.",
   "ai_caveat": "Microsoft's researchers say a high score means AI overlaps with many of the job's tasks. It does not mean the job will disappear: AI may assist the work rather than replace it.",
-  "skills_mapping_note": "The skill list is WEF's. Which skills PathFinder shows for each path is our own mapping, not WEF's."
+  "skills_mapping_note": "The skill list is WEF's. Which skills PathFinder shows for each path is our own mapping, not WEF's.",
+  "demand_levels": [
+   {
+    "id": "very_high",
+    "label": "Very high demand",
+    "icon": "🚀",
+    "meaning": "Fastest-growing hiring in India right now."
+   },
+   {
+    "id": "high",
+    "label": "High demand",
+    "icon": "📈",
+    "meaning": "Hiring growing much faster than overall IT."
+   },
+   {
+    "id": "steady",
+    "label": "Steady demand",
+    "icon": "➡️",
+    "meaning": "Hiring continues, but grows slowly."
+   },
+   {
+    "id": "unknown",
+    "label": "Not enough India data",
+    "icon": "❔",
+    "meaning": "No reliable India-wide hiring data for this path yet."
+   }
+  ],
+  "scope_note": "Job titles, employers and career steps are common examples, not a full list. They vary by company and city."
  },
  "domains": {
   "sde": {
    "occupation": "Software Developers",
    "soc": "15-1252",
    "proxy_note": null,
-   "us_median_pay": 135980,
-   "growth_pct": 10,
-   "jobs_2025": 1717800,
-   "jobs_2035": 1889600,
-   "openings_per_year": null,
-   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
    "ai_score": 0.278,
    "ai_percentile": 85,
    "ai_strong": [
@@ -71,24 +107,47 @@
     "Supervise personnel activities",
     "Direct scientific or technical activities"
    ],
-   "wef_trend": "growing",
-   "wef_note": "Software and Applications Developers are among the fastest-growing roles to 2030.",
    "future_skills": [
     "AI and big data",
     "Technological literacy",
     "Curiosity and lifelong learning"
-   ]
+   ],
+   "demand_level": "steady",
+   "demand_evidence": [
+    {
+     "text": "Core software development demand grows modestly, much slower than AI, cloud and security.",
+     "source": "quess_25"
+    }
+   ],
+   "scope": {
+    "roles": [
+     "Software Engineer / Developer",
+     "Backend or Full-stack Developer",
+     "Associate / Graduate Engineer Trainee"
+    ],
+    "employers": [
+     "IT services firms (TCS, Infosys, Wipro, Accenture)",
+     "Product companies and startups",
+     "Global capability centres (GCCs) of foreign companies",
+     "Banks, telecom and e-commerce tech teams"
+    ],
+    "ladder": [
+     "Software Engineer",
+     "Senior Engineer",
+     "Tech Lead / Staff Engineer",
+     "Engineering Manager or Architect"
+    ],
+    "also": [
+     "Move into cloud, AI/ML or mobile later",
+     "Freelancing and open-source work",
+     "M.Tech / MS in CS"
+    ]
+   }
   },
   "aiml": {
    "occupation": "Computer and Information Research Scientists",
    "soc": "15-1221",
-   "proxy_note": "BLS has no separate 'ML engineer' occupation; this is the closest research-focused one.",
-   "us_median_pay": 140300,
-   "growth_pct": 22,
-   "jobs_2025": 38600,
-   "jobs_2035": 47100,
-   "openings_per_year": 2900,
-   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/computer-and-information-research-scientists.htm",
+   "proxy_note": "AI score uses the closest standard occupation: Computer and Information Research Scientists.",
    "ai_score": 0.169,
    "ai_percentile": 59,
    "ai_strong": [
@@ -101,24 +160,52 @@
     "Analyze data to improve operations",
     "Develop organizational or program goals or objectives"
    ],
-   "wef_trend": "growing",
-   "wef_note": "AI and Machine Learning Specialists are among the three fastest-growing roles to 2030.",
    "future_skills": [
     "AI and big data",
     "Analytical thinking",
     "Creative thinking"
-   ]
+   ],
+   "demand_level": "very_high",
+   "demand_evidence": [
+    {
+     "text": "AI/ML hiring grew 45% over FY26, while overall IT hiring stayed flat.",
+     "source": "naukri_fy26"
+    },
+    {
+     "text": "AI/ML engineers lead tech hiring in both share and growth (+28% a year).",
+     "source": "foundit_it26"
+    }
+   ],
+   "scope": {
+    "roles": [
+     "ML Engineer (junior)",
+     "AI / GenAI Engineer",
+     "Data Scientist with ML focus"
+    ],
+    "employers": [
+     "AI-first startups",
+     "Product companies building AI features",
+     "GCCs and big tech AI teams",
+     "AI units of IT services firms",
+     "Research labs at IITs and IISc"
+    ],
+    "ladder": [
+     "ML Engineer",
+     "Senior ML Engineer",
+     "ML Lead / Applied Scientist",
+     "Head of AI or Research Scientist"
+    ],
+    "also": [
+     "MLOps and AI platform roles",
+     "Research path: M.Tech / MS / PhD",
+     "AI in healthcare, finance or agriculture"
+    ]
+   }
   },
   "data": {
    "occupation": "Data Scientists",
    "soc": "15-2051",
-   "proxy_note": "BLS has no separate 'data analyst' occupation; Data Scientists is the closest one, and analyst roles often pay less.",
-   "us_median_pay": 120230,
-   "growth_pct": 35,
-   "jobs_2025": 275600,
-   "jobs_2035": 372100,
-   "openings_per_year": 24800,
-   "bls_url": "https://www.bls.gov/ooh/math/data-scientists.htm",
+   "proxy_note": "AI score uses the closest standard occupation: Data Scientists.",
    "ai_score": 0.357,
    "ai_percentile": 98,
    "ai_strong": [
@@ -131,24 +218,51 @@
     "Monitor operations to ensure compliance with regulations or standards",
     "Analyze data to improve operations"
    ],
-   "wef_trend": "growing",
-   "wef_note": "Big Data Specialists are the fastest-growing role to 2030.",
    "future_skills": [
     "AI and big data",
     "Analytical thinking",
     "Curiosity and lifelong learning"
-   ]
+   ],
+   "demand_level": "high",
+   "demand_evidence": [
+    {
+     "text": "Data scientist hiring grew 24% a year.",
+     "source": "foundit_it26"
+    },
+    {
+     "text": "Data science led growth (+40%) among jobs paying above ₹20 lakh a year.",
+     "source": "naukri_jul25"
+    }
+   ],
+   "scope": {
+    "roles": [
+     "Data Analyst",
+     "Business Intelligence (BI) Analyst",
+     "Junior Data Scientist / Data Engineer"
+    ],
+    "employers": [
+     "Analytics firms (e.g. Mu Sigma, Fractal, Tiger Analytics)",
+     "E-commerce, fintech and consumer companies",
+     "Banks and insurance companies",
+     "GCCs and consulting firms"
+    ],
+    "ladder": [
+     "Data Analyst",
+     "Senior Analyst / Data Scientist",
+     "Analytics Lead",
+     "Analytics Manager or Head of Data"
+    ],
+    "also": [
+     "Data engineering",
+     "Moving into AI/ML",
+     "Product analytics or business roles"
+    ]
+   }
   },
   "cloud": {
    "occupation": "Computer Network Architects",
    "soc": "15-1241",
-   "proxy_note": "BLS has no 'cloud engineer' occupation; network architects design cloud infrastructure, so they are the closest match.",
-   "us_median_pay": 134050,
-   "growth_pct": 8,
-   "jobs_2025": 181800,
-   "jobs_2035": 196300,
-   "openings_per_year": 9600,
-   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/computer-network-architects.htm",
+   "proxy_note": "AI score uses the closest standard occupation: Computer Network Architects.",
    "ai_score": 0.252,
    "ai_percentile": 81,
    "ai_strong": [
@@ -161,24 +275,51 @@
     "Develop contingency or emergency response plans",
     "Maintain operational records"
    ],
-   "wef_trend": null,
-   "wef_note": null,
    "future_skills": [
     "Networks and cybersecurity",
     "Technological literacy",
     "Resilience, flexibility and agility"
-   ]
+   ],
+   "demand_level": "high",
+   "demand_evidence": [
+    {
+     "text": "DevOps engineer hiring grew 19% a year.",
+     "source": "foundit_it26"
+    },
+    {
+     "text": "Demand for AI/ML, cloud and cybersecurity skills rose 30–42% since 2024.",
+     "source": "quess_25"
+    }
+   ],
+   "scope": {
+    "roles": [
+     "Cloud Support / Cloud Engineer (associate)",
+     "DevOps Engineer (junior)",
+     "Site Reliability or Systems Engineer"
+    ],
+    "employers": [
+     "Cloud providers and their partners",
+     "IT services firms' cloud practices",
+     "Product companies and SaaS startups",
+     "GCCs, banks and telecom"
+    ],
+    "ladder": [
+     "Cloud / DevOps Engineer",
+     "Senior Cloud Engineer",
+     "Cloud Architect / SRE Lead",
+     "Platform or Infrastructure Head"
+    ],
+    "also": [
+     "Cloud security (DevSecOps)",
+     "MLOps for AI teams",
+     "Vendor certifications (AWS, Azure, GCP)"
+    ]
+   }
   },
   "security": {
    "occupation": "Information Security Analysts",
    "soc": "15-1212",
    "proxy_note": null,
-   "us_median_pay": 129180,
-   "growth_pct": 21,
-   "jobs_2025": 192900,
-   "jobs_2035": 233400,
-   "openings_per_year": 14100,
-   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm",
    "ai_score": 0.222,
    "ai_percentile": 74,
    "ai_strong": [
@@ -191,24 +332,51 @@
     "Maintain operational records",
     "Test performance of computer or information systems"
    ],
-   "wef_trend": "growing",
-   "wef_note": "Security Management Specialists rank in the top five fastest-growing roles to 2030.",
    "future_skills": [
     "Networks and cybersecurity",
     "AI and big data",
     "Analytical thinking"
-   ]
+   ],
+   "demand_level": "high",
+   "demand_evidence": [
+    {
+     "text": "IT & information security grew 34% among jobs paying above ₹20 lakh a year.",
+     "source": "naukri_jul25"
+    },
+    {
+     "text": "Demand for AI/ML, cloud and cybersecurity skills rose 30–42% since 2024.",
+     "source": "quess_25"
+    }
+   ],
+   "scope": {
+    "roles": [
+     "SOC Analyst (security operations)",
+     "Junior Penetration Tester",
+     "Security / GRC Analyst"
+    ],
+    "employers": [
+     "Cybersecurity firms and managed security providers",
+     "Banks, fintech and insurance",
+     "IT services firms' security practices",
+     "GCCs and government agencies (CERT-In and others)"
+    ],
+    "ladder": [
+     "Security Analyst",
+     "Senior Analyst / Pentester",
+     "Security Engineer or Architect",
+     "Security Manager or CISO"
+    ],
+    "also": [
+     "Bug bounty and ethical hacking",
+     "Cloud security",
+     "Digital forensics"
+    ]
+   }
   },
   "mobile": {
    "occupation": "Software Developers",
    "soc": "15-1252",
-   "proxy_note": "BLS counts mobile developers inside Software Developers, so these figures are the same as SDE.",
-   "us_median_pay": 135980,
-   "growth_pct": 10,
-   "jobs_2025": 1717800,
-   "jobs_2035": 1889600,
-   "openings_per_year": null,
-   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "proxy_note": "AI score uses Software Developers, the occupation that includes app developers.",
    "ai_score": 0.278,
    "ai_percentile": 85,
    "ai_strong": [
@@ -221,24 +389,47 @@
     "Supervise personnel activities",
     "Direct scientific or technical activities"
    ],
-   "wef_trend": "growing",
-   "wef_note": "Software and Applications Developers are among the fastest-growing roles to 2030.",
    "future_skills": [
     "Technological literacy",
     "Creative thinking",
     "AI and big data"
-   ]
+   ],
+   "demand_level": "steady",
+   "demand_evidence": [
+    {
+     "text": "App development is part of core software development, which grows modestly.",
+     "source": "quess_25"
+    }
+   ],
+   "scope": {
+    "roles": [
+     "Android Developer",
+     "iOS Developer",
+     "Flutter / React Native Developer"
+    ],
+    "employers": [
+     "Consumer app startups",
+     "Fintech, e-commerce and food-delivery apps",
+     "IT services firms building client apps",
+     "Agencies and freelance clients"
+    ],
+    "ladder": [
+     "Mobile Developer",
+     "Senior Mobile Developer",
+     "Mobile Lead / Architect",
+     "Engineering Manager"
+    ],
+    "also": [
+     "Publishing your own apps",
+     "Full-stack development",
+     "Moving into product roles"
+    ]
+   }
   },
   "design": {
    "occupation": "Web and Digital Interface Designers",
    "soc": "15-1255",
    "proxy_note": null,
-   "us_median_pay": 104000,
-   "growth_pct": 6,
-   "jobs_2025": 132700,
-   "jobs_2035": 140700,
-   "openings_per_year": null,
-   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm",
    "ai_score": 0.294,
    "ai_percentile": 87,
    "ai_strong": [
@@ -251,24 +442,42 @@
     "Supervise personnel activities",
     "Direct scientific or technical activities"
    ],
-   "wef_trend": null,
-   "wef_note": null,
    "future_skills": [
     "Creative thinking",
     "Technological literacy",
     "Curiosity and lifelong learning"
-   ]
+   ],
+   "demand_level": "unknown",
+   "demand_evidence": [],
+   "scope": {
+    "roles": [
+     "UI/UX Designer (junior)",
+     "Product Designer",
+     "UX Researcher (junior)"
+    ],
+    "employers": [
+     "Product companies and startups",
+     "Design agencies and studios",
+     "IT services firms' design teams",
+     "E-commerce and fintech apps"
+    ],
+    "ladder": [
+     "UI/UX Designer",
+     "Senior Product Designer",
+     "Lead Designer / Design Manager",
+     "Head of Design"
+    ],
+    "also": [
+     "Freelancing with a strong portfolio",
+     "UX research",
+     "M.Des at IITs or NID"
+    ]
+   }
   },
   "testing": {
    "occupation": "Software Quality Assurance Analysts and Testers",
    "soc": "15-1253",
    "proxy_note": null,
-   "us_median_pay": 104300,
-   "growth_pct": 6,
-   "jobs_2025": 187600,
-   "jobs_2035": 198900,
-   "openings_per_year": null,
-   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
    "ai_score": 0.328,
    "ai_percentile": 93,
    "ai_strong": [
@@ -281,24 +490,42 @@
     "Design databases",
     "Notify others of emergencies or problems"
    ],
-   "wef_trend": null,
-   "wef_note": null,
    "future_skills": [
     "AI and big data",
     "Technological literacy",
     "Analytical thinking"
-   ]
+   ],
+   "demand_level": "unknown",
+   "demand_evidence": [],
+   "scope": {
+    "roles": [
+     "QA / Test Engineer",
+     "Automation Test Engineer",
+     "SDET (developer in test)"
+    ],
+    "employers": [
+     "IT services firms",
+     "Product companies",
+     "Banks and fintech",
+     "Gaming and device companies"
+    ],
+    "ladder": [
+     "Test Engineer",
+     "Senior / Automation Engineer",
+     "QA Lead / SDET Lead",
+     "QA Manager"
+    ],
+    "also": [
+     "Moving into development via automation",
+     "Performance and security testing",
+     "DevOps roles"
+    ]
+   }
   },
   "business": {
    "occupation": "Management Analysts",
    "soc": "13-1111",
-   "proxy_note": "BLS has no 'business analyst' occupation; management analysts do the closest work.",
-   "us_median_pay": 101860,
-   "growth_pct": 10,
-   "jobs_2025": 1077100,
-   "jobs_2035": 1184800,
-   "openings_per_year": 94100,
-   "bls_url": "https://www.bls.gov/ooh/business-and-financial/management-analysts.htm",
+   "proxy_note": "AI score uses the closest standard occupation: Management Analysts.",
    "ai_score": 0.353,
    "ai_percentile": 97,
    "ai_strong": [
@@ -311,24 +538,47 @@
     "Analyze business or financial data",
     "Communicate with others about business strategies"
    ],
-   "wef_trend": null,
-   "wef_note": null,
    "future_skills": [
     "Analytical thinking",
     "Leadership and social influence",
     "AI and big data"
-   ]
+   ],
+   "demand_level": "steady",
+   "demand_evidence": [
+    {
+     "text": "Product roles were among the few with steady demand through 2025.",
+     "source": "foundit_25"
+    }
+   ],
+   "scope": {
+    "roles": [
+     "Business Analyst",
+     "Associate Product Manager",
+     "Operations or Strategy Analyst"
+    ],
+    "employers": [
+     "Product companies and startups",
+     "Consulting firms",
+     "IT services firms (client-facing roles)",
+     "Banks and large companies"
+    ],
+    "ladder": [
+     "Business Analyst",
+     "Product Manager",
+     "Senior PM / Consultant",
+     "Product Head or Director"
+    ],
+    "also": [
+     "MBA for faster growth",
+     "Starting your own venture",
+     "Product analytics"
+    ]
+   }
   },
   "marketing": {
    "occupation": "Market Research Analysts and Marketing Specialists",
    "soc": "13-1161",
    "proxy_note": null,
-   "us_median_pay": 78760,
-   "growth_pct": 7,
-   "jobs_2025": 952700,
-   "jobs_2035": 1019400,
-   "openings_per_year": 82000,
-   "bls_url": "https://www.bls.gov/ooh/business-and-financial/market-research-analysts.htm",
    "ai_score": 0.35,
    "ai_percentile": 97,
    "ai_strong": [
@@ -341,24 +591,42 @@
     "Develop organizational policies, systems, or processes",
     "Direct organizational operations, activities, or procedures"
    ],
-   "wef_trend": null,
-   "wef_note": null,
    "future_skills": [
     "Creative thinking",
     "AI and big data",
     "Leadership and social influence"
-   ]
+   ],
+   "demand_level": "unknown",
+   "demand_evidence": [],
+   "scope": {
+    "roles": [
+     "Digital Marketing Executive",
+     "SEO / Content Specialist",
+     "Social Media or Performance Marketing Associate"
+    ],
+    "employers": [
+     "Digital marketing agencies",
+     "D2C brands and e-commerce",
+     "Startups of every kind",
+     "Media and edtech companies"
+    ],
+    "ladder": [
+     "Marketing Executive",
+     "Marketing Specialist / Manager",
+     "Growth or Brand Lead",
+     "Head of Marketing"
+    ],
+    "also": [
+     "Freelancing and creator work",
+     "Running your own agency",
+     "MBA in Marketing"
+    ]
+   }
   },
   "finance": {
    "occupation": "Financial and Investment Analysts",
    "soc": "13-2051",
    "proxy_note": null,
-   "us_median_pay": 103570,
-   "growth_pct": 7,
-   "jobs_2025": 443100,
-   "jobs_2035": 474100,
-   "openings_per_year": 29500,
-   "bls_url": "https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm",
    "ai_score": 0.278,
    "ai_percentile": 85,
    "ai_strong": [
@@ -371,13 +639,37 @@
     "Analyze business or financial risks",
     "Develop financial or business plans"
    ],
-   "wef_trend": "mixed",
-   "wef_note": "FinTech Engineers are among the three fastest-growing roles, but Accountants and Auditors are among the fastest-declining.",
    "future_skills": [
     "Analytical thinking",
     "AI and big data",
     "Technological literacy"
-   ]
+   ],
+   "demand_level": "unknown",
+   "demand_evidence": [],
+   "scope": {
+    "roles": [
+     "Financial Analyst",
+     "Accounts / Audit Associate",
+     "Equity Research or Credit Analyst (junior)"
+    ],
+    "employers": [
+     "Banks and NBFCs",
+     "Big 4 and audit firms",
+     "Fintech companies",
+     "Finance teams of GCCs and large companies"
+    ],
+    "ladder": [
+     "Analyst",
+     "Senior Analyst / Associate",
+     "Finance Manager or VP",
+     "CFO or Head of Finance"
+    ],
+    "also": [
+     "CA, CFA or CMA certifications",
+     "MBA in Finance",
+     "Fintech product roles"
+    ]
+   }
   }
  }
 }

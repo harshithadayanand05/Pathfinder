@@ -156,6 +156,39 @@ section[data-testid="stSidebar"] .stButton button {{background: transparent; bor
 .res .by {{font-size: .82rem; color: {TEAL}; font-weight: 600; margin: .15rem 0 .3rem;}}
 .res .why {{font-size: .92rem; color: #3E5A52;}}
 
+/* career ladder */
+.ladder {{display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .2rem 0 .8rem;}}
+.ladder .rung {{background: {MIST}; border: 1px solid {LINE}; border-radius: 8px; padding: .3rem .65rem;
+  font-size: .9rem; color: {PINE};}}
+.ladder .rung:last-child {{background: {PINE}; color: #fff; border-color: {PINE};}}
+.ladder .arrow {{color: {TEAL};}}
+/* level boards */
+.tierboard {{display: grid; gap: .7rem; margin: .4rem 0 1rem;}}
+.tierrow {{background: #FFFFFF; border: 1px solid {LINE}; border-radius: 16px; padding: .9rem 1.1rem;
+  display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 1rem; align-items: center;}}
+.tierrow.higher {{border-left: 6px solid {PINE};}}
+.tierrow.very_high {{border-left: 6px solid {PINE};}}
+.tierrow.high, .tierrow.varies {{border-left: 6px solid {TEAL};}}
+.tierrow.steady {{border-left: 6px solid {MARIGOLD};}}
+.tierrow.unknown {{border-left: 6px dashed #A9BDB6; background: #F7FAF9;}}
+.tierhead b {{display: block; font-family: 'Bricolage Grotesque', 'Figtree', sans-serif; font-size: 1.08rem; color: {PINE};}}
+.tierhead .ticon {{font-size: 1.1rem;}}
+.tmean {{display: block; font-size: .84rem; color: #4E6A62; margin-top: .15rem;}}
+.tierpaths {{display: flex; flex-wrap: wrap; gap: .45rem;}}
+.pathchip {{padding: .3rem .75rem; border-radius: 999px; background: {MIST}; border: 1px solid {LINE};
+  font-size: .9rem; font-weight: 600; color: {PINE};}}
+.pathchip.picked {{background: {MARIGOLD}; border-color: {MARIGOLD};}}
+.tiercard {{background: #FFFFFF; border: 1px solid {LINE}; border-radius: 16px; padding: 1rem; height: 100%;}}
+.tiercard.higher {{border-top: 5px solid {PINE};}}
+.tiercard.very_high {{border-top: 5px solid {PINE};}}
+.tiercard.high, .tiercard.varies {{border-top: 5px solid {TEAL};}}
+.tiercard.steady {{border-top: 5px solid {MARIGOLD};}}
+.tiercard.unknown {{border-top: 5px dashed #A9BDB6;}}
+.srclink {{font-size: .8rem; color: {TEAL}; margin-left: .3rem;}}
+.tiercard .ticon {{font-size: 1.3rem; margin-bottom: .3rem;}}
+.tiercard .tlabel {{color: {TEAL}; font-weight: 700; margin: .2rem 0;}}
+@media (max-width: 640px) {{ .tierrow {{grid-template-columns: 1fr;}} }}
+
 /* career outlook */
 .src-note {{font-size: .82rem; color: #5B756D; margin: -.4rem 0 1rem; line-height: 1.45;}}
 .src-note a {{color: {TEAL};}}
@@ -300,53 +333,32 @@ def _merged(domains, insights, ids):
     return [(" / ".join(domains[d].get("short", d) for d in g), g, insights[g[0]]) for g in groups.values()]
 
 
-def outlook_bar(domains, insights, ids, field, fmt, axis_title, highlight=()):
-    """One horizontal bar per path, sorted, labelled at the end. Highlighted paths are drawn in marigold."""
-    rows = sorted(_merged(domains, insights, ids), key=lambda r: r[2][field])
-    fig = go.Figure(go.Bar(
-        y=[r[0] for r in rows], x=[r[2][field] for r in rows], orientation="h",
-        marker_color=[MARIGOLD if set(r[1]) & set(highlight) else TEAL for r in rows], marker_line_width=0,
-        text=[fmt(r[2][field]) for r in rows], textposition="outside", cliponaxis=False,
-        textfont=dict(color=PINE, size=12),
-        customdata=[r[2]["occupation"] for r in rows],
-        hovertemplate="%{y}<br>%{customdata}<br>" + axis_title + ": %{text}<extra></extra>"))
-    fig.update_xaxes(title=axis_title, gridcolor=LINE, zeroline=False, rangemode="tozero")
-    fig.update_yaxes(showgrid=False)
-    return _base_layout(fig, 70 + 34 * len(rows), bargap=.35)
-
-
-def jobs_slope(domains, insights, ids):
-    """Projected US jobs, 2025 to 2035 (BLS), one line per path, named at the right end."""
-    fig = go.Figure()
-    for label, group, f in _merged(domains, insights, ids):
-        color = domains[group[0]]["color"]
-        fig.add_scatter(x=["2025", "2035 (projected)"], y=[f["jobs_2025"], f["jobs_2035"]], mode="lines+markers+text",
-                        line=dict(color=color, width=2.5), marker=dict(size=9, color=color, line=dict(color="#FFF", width=2)),
-                        text=["", f"  {label} {f['growth_pct']:+d}%"], textposition="middle right",
-                        textfont=dict(color=PINE, size=12), cliponaxis=False,
-                        hovertemplate=label + "<br>%{x}: %{y:,} jobs<extra></extra>")
-    fig.update_yaxes(type="log", title="US jobs (log scale)", gridcolor=LINE, tickformat="~s")
-    fig.update_xaxes(showgrid=False)
-    return _base_layout(fig, 420, margin=dict(l=10, r=190, t=10, b=40))
-
-
-def ai_growth_map(domains, insights, ids, median_score, highlight=()):
-    """AI overlap (x) against projected job growth (y). Each path is labelled directly."""
-    rows = _merged(domains, insights, ids)
+def ai_demand_map(domains, insights, ids, levels, median_score, highlight=()):
+    """AI overlap (x) against hiring-demand level in India (y). Each path is labelled directly."""
+    order = list(reversed(levels))                       # 'not enough data' at the bottom
+    ypos = {l["id"]: i for i, l in enumerate(order)}
+    rows = sorted(_merged(domains, insights, ids), key=lambda r: r[2]["ai_score"])
     fig = go.Figure()
     fig.add_vline(x=median_score, line=dict(color="#9DB3AC", dash="dot", width=1.5))
     fig.add_annotation(x=median_score, y=1, yref="paper", text="median of all jobs", showarrow=False,
                        xanchor="left", yanchor="top", xshift=4, font=dict(size=11, color="#6B847C"))
+    seen, pos = {}, []
+    for r in rows:                                       # alternate labels above/below on crowded rows
+        lvl = r[2]["demand_level"]
+        seen[lvl] = seen.get(lvl, 0) + 1
+        pos.append("top center" if seen[lvl] % 2 else "bottom center")
     fig.add_scatter(
-        x=[r[2]["ai_score"] for r in rows], y=[r[2]["growth_pct"] for r in rows], mode="markers+text",
+        x=[r[2]["ai_score"] for r in rows], y=[ypos[r[2]["demand_level"]] for r in rows], mode="markers+text",
         marker=dict(size=14, color=[MARIGOLD if set(r[1]) & set(highlight) else TEAL for r in rows],
                     line=dict(color="#FFFFFF", width=2)),
-        text=[r[0] for r in rows], textposition="top center", textfont=dict(color=PINE, size=12), cliponaxis=False,
-        customdata=[[r[2]["occupation"], r[2]["ai_percentile"]] for r in rows],
-        hovertemplate="%{text}<br>%{customdata[0]}<br>AI overlap %{x:.2f} (above %{customdata[1]}% of jobs)"
-                      "<br>Growth 2025-35: %{y}%<extra></extra>")
+        text=[r[0] for r in rows], textposition=pos, textfont=dict(color=PINE, size=12), cliponaxis=False,
+        customdata=[[r[2]["ai_percentile"], next(l["label"] for l in levels if l["id"] == r[2]["demand_level"])]
+                    for r in rows],
+        hovertemplate="%{text}<br>AI overlap %{x:.2f} (above %{customdata[0]}% of jobs)"
+                      "<br>Hiring in India: %{customdata[1]}<extra></extra>")
     fig.update_xaxes(title="AI overlap with the job's tasks (Microsoft Research score) →", gridcolor=LINE, zeroline=False)
-    fig.update_yaxes(title="US job growth 2025-35, %", gridcolor=LINE, zeroline=False)
+    fig.update_yaxes(tickvals=list(range(len(order))), ticktext=[f'{l["icon"]} {l["label"]}' for l in order],
+                     range=[-0.6, len(order) - 0.4], gridcolor=LINE, zeroline=False)
     return _base_layout(fig, 460, margin=dict(l=10, r=30, t=30, b=50))
 
 
@@ -362,3 +374,25 @@ def resource_list(items, kind):
             f'<div class="res {kind}"><a href="{html.escape(r["url"])}" target="_blank" rel="noopener">'
             f'{icon} {html.escape(r["title"])}</a><div class="by">{html.escape(r["by"])} · Free</div>'
             f'<div class="why">{html.escape(r["why"])}</div></div>', unsafe_allow_html=True)
+
+
+def ladder(steps):
+    """Career steps as a left-to-right trail."""
+    return '<div class="ladder">' + '<span class="arrow">→</span>'.join(
+        f'<span class="rung">{html.escape(x)}</span>' for x in steps) + "</div>"
+
+
+def level_board(domains, insights, levels, field, highlight=()):
+    """One row per level (e.g. very high demand), listing the paths in it."""
+    rows = []
+    for t in levels:
+        ids = [d for d in domains if insights[d][field] == t["id"]]
+        if not ids:
+            continue
+        chips_html = "".join(
+            f'<span class="pathchip{' picked' if d in highlight else ''}">{domains[d]["icon"]} '
+            f'{html.escape(domains[d].get("short", domains[d]["name"]))}</span>' for d in ids)
+        rows.append(f'<div class="tierrow {t["id"]}"><div class="tierhead"><span class="ticon">{t["icon"]}</span>'
+                    f'<b>{t["label"]}</b><span class="tmean">{html.escape(t["meaning"])}</span></div>'
+                    f'<div class="tierpaths">{chips_html}</div></div>')
+    st.markdown('<div class="tierboard">' + "".join(rows) + "</div>", unsafe_allow_html=True)

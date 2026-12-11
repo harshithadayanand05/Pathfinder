@@ -264,7 +264,7 @@ def my_results(user):
             st.button(f"Start the {short(d_id)} roadmap →", key=f"go_{d_id}", on_click=go_to, args=(ROAD, d_id))
         st.button(f"🎓 Free courses and YouTube for {short(top[0])}", key="go_learn",
                   on_click=go_to, args=(ROAD, top[0]), width="stretch")
-        st.button("📈 Compare pay, growth and AI risk for these paths", key="go_outlook",
+        st.button("📈 Compare scope, demand and AI risk", key="go_outlook",
                   on_click=go_to, args=(OUTLOOK,), width="stretch")
     with right:
         st.markdown("#### Your match across all domains")
@@ -308,7 +308,7 @@ def explore(user):
     if not picked:
         return
     st.plotly_chart(ui.compare_chart(DOMAINS, picked), width="stretch")
-    st.button("📈 See pay, job growth and AI risk for these paths", key="explore_outlook",
+    st.button("📈 See scope, demand and AI risk for these paths", key="explore_outlook",
               on_click=go_to, args=(OUTLOOK,))
 
     rows = {short(d): {
@@ -335,43 +335,35 @@ def _src(key, extra=""):
     return f'Source: <a href="{src["url"]}" target="_blank">{html.escape(src["name"])}</a>. {extra}'
 
 
-def _usd(v):
-    return f"${v / 1000:,.0f}k"
+def _level(kind, d_id):
+    """Hiring-demand level for a path (kind kept for callers: 'demand')."""
+    return next(t for t in INSIGHTS["meta"]["demand_levels"] if t["id"] == IN[d_id]["demand_level"])
 
 
-def _india_salaries(picked):
-    st.markdown("#### 🇮🇳 Current salaries in India")
-    st.markdown("There is no official per-role salary dataset for India, so PathFinder searches the web live "
-                "and shows exactly which pages each figure came from.")
-    roles = tuple(sorted(DOMAINS[d]["name"] for d in picked))
-    cache = ss.setdefault("india_pay", {})
-    if st.button("🔎 Search current India salaries", key="india_pay_btn"):
-        key, model = ai_or_warning()
-        if key:
-            start = time.time()
-            with st.spinner("Searching salary pages..."):
-                try:
-                    cache[roles] = (*chatbot.india_salary_search(key, model, list(roles)), date.today().isoformat())
-                except Exception as e:
-                    st.error(chatbot.friendly_error(e))
-            if roles in cache:
-                st.caption(f"⚡ Found in {time.time() - start:.1f} s")
-    if roles in cache:
-        text, sources, day = cache[roles]
-        with st.container(border=True):
-            st.markdown(text or "No figures were found.")
-            if sources:
-                st.markdown("**Pages the figures came from:**\n" +
-                            "\n".join(f"- [{t}]({u})" for t, u in sources[:8]))
-            else:
-                st.warning("The search returned no source pages, so treat these figures as unverified.")
-            st.caption(f"Searched on {day}. Salary sites collect self-reported pay and differ from each other. "
-                       "Open the links before you rely on a number.")
+def _evidence(d_id, field):
+    """Bullet list of the report findings behind a level, each with its source link."""
+    items = IN[d_id][field]
+    if not items:
+        st.caption("No Indian report covers this path yet, so PathFinder doesn't guess.")
+        return
+    srcs = INSIGHTS["meta"]["sources"]
+    st.markdown("\n".join(f'- {html.escape(e["text"])} <a href="{srcs[e["source"]]["url"]}" target="_blank" '
+                          f'class="srclink">{html.escape(srcs[e["source"]]["name"])}</a>' for e in items),
+                unsafe_allow_html=True)
+
+
+def _pick_cards(kind, picked):
+    cols = st.columns(len(picked))
+    for col, d in zip(cols, picked):
+        t = _level(kind, d)
+        col.markdown(f'<div class="tiercard {t["id"]}"><div class="ticon">{t["icon"]}</div>'
+                     f'<b>{DOMAINS[d]["icon"]} {html.escape(short(d))}</b><div class="tlabel">{t["label"]}</div>'
+                     f'<div class="tmean">{html.escape(t["meaning"])}</div></div>', unsafe_allow_html=True)
 
 
 def career_outlook(user):
-    ui.hero("📈 Career Outlook", "Pay, long-term job growth, AI risk and future skills for each path, "
-                                  "from official data with sources.")
+    ui.hero("📈 Career Outlook", "Career scope, hiring demand in India, AI risk and future skills for each "
+                                  "path. Demand and AI figures link to their sources.")
     ids = list(DOMAINS)
     results, top = user_top(user)
     picked = st.multiselect("Paths to focus on (2-4)", ids, default=top or ["sde", "data", "security"],
@@ -380,49 +372,51 @@ def career_outlook(user):
     if not picked:
         st.info("Pick at least one path to see its outlook.")
         return
-    st.caption("Your picks are highlighted in gold; every other path is shown in green for context.")
+    st.caption("Your picks are highlighted in gold.")
+    meta = INSIGHTS["meta"]
     t_pay, t_grow, t_ai, t_skill, t_side, t_coach = st.tabs(
-        ["💰 Salary", "📈 Long-term growth", "🤖 AI & automation", "🧠 Future skills", "⚖️ Side by side", "✨ AI analysis"])
+        ["🧭 Scope", "📈 Demand in India", "🤖 AI & automation", "🧠 Future skills", "⚖️ Side by side", "✨ AI analysis"])
 
     with t_pay:
-        st.markdown("#### Median yearly pay for each path (United States)")
-        st.plotly_chart(ui.outlook_bar(DOMAINS, IN, ids, "us_median_pay", _usd, "Median pay, US$ per year", picked),
-                        width="stretch")
-        ui.source_note(_src("bls", "Median pay in May 2025, all experience levels. These are US figures in dollars: "
-                                   "don't convert them to rupees, because pay levels and living costs differ. "
-                                   "Use them to compare paths with each other."))
-        _india_salaries(picked)
+        st.markdown("#### Where each path can take you")
+        st.markdown("The jobs you can start with, who hires for them in India, and how the career grows.")
+        for d in picked:
+            sc = IN[d]["scope"]
+            lv = _level("demand", d)
+            with st.container(border=True):
+                st.markdown(f"### {DOMAINS[d]['icon']} {DOMAINS[d]['name']}")
+                st.markdown(f'<span class="pathchip picked">{lv["icon"]} {lv["label"]} in India</span>',
+                            unsafe_allow_html=True)
+                c1, c2 = st.columns(2)
+                c1.markdown("**🎯 Jobs you can start with**\n" + "\n".join(f"- {r}" for r in sc["roles"]))
+                c2.markdown("**🏢 Who hires in India**\n" + "\n".join(f"- {r}" for r in sc["employers"]))
+                st.markdown("**🪜 How the career grows**")
+                st.markdown(ui.ladder(sc["ladder"]), unsafe_allow_html=True)
+                st.markdown("**🔀 Other doors it opens:** " + "; ".join(sc["also"]) + ".")
+        st.caption(INSIGHTS["meta"]["scope_note"])
 
     with t_grow:
-        st.markdown("#### Projected job growth, 2025 to 2035")
-        st.plotly_chart(ui.outlook_bar(DOMAINS, IN, ids, "growth_pct", lambda v: f"+{v}%",
-                                       "Projected growth in US jobs, %", picked), width="stretch")
-        ui.source_note(_src("bls", "Projected change in the number of US jobs over ten years."))
-        st.markdown("#### How many jobs that means for your picks")
-        st.plotly_chart(ui.jobs_slope(DOMAINS, IN, picked), width="stretch")
-        ui.source_note(_src("bls", "2035 = 2025 jobs × BLS projected growth."))
-        st.markdown("#### What employers worldwide expect (WEF, 2025–2030)")
+        st.markdown("#### How fast companies in India are hiring for each path")
+        st.markdown("Based on Indian job-market reports from Naukri, foundit and Quess.")
+        ui.level_board(DOMAINS, IN, meta["demand_levels"], "demand_level", picked)
+        st.markdown("#### Your picks")
+        _pick_cards("demand", picked)
+        st.write("")
         for d in picked:
-            f = IN[d]
-            if f["wef_trend"]:
-                st.markdown(f'{DOMAINS[d]["icon"]} **{short(d)}** <span class="trend {f["wef_trend"]}">'
-                            f'{"Growing" if f["wef_trend"] == "growing" else "Mixed"}</span> {html.escape(f["wef_note"])}',
-                            unsafe_allow_html=True)
-            else:
-                st.markdown(f'{DOMAINS[d]["icon"]} **{short(d)}**: not named in the WEF lists of fastest-growing '
-                            "or fastest-declining roles.")
-        ui.source_note(_src("wef"))
+            with st.expander(f"What the reports say about {short(d)}"):
+                _evidence(d, "demand_evidence")
 
     with t_ai:
-        meta = INSIGHTS["meta"]
-        st.markdown("#### AI overlap vs. job growth")
-        st.markdown("Right means AI can already do or help with more of the job's tasks. "
-                    "Up means more jobs are expected. **Up and to the right** is a path that's growing "
-                    "even though AI touches much of the work, so people who use AI well will be in demand there.")
-        st.plotly_chart(ui.ai_growth_map(DOMAINS, IN, ids, meta["ai_score_range"]["median"], picked), width="stretch")
+        st.markdown("#### AI overlap vs. hiring demand")
+        st.markdown("Right means AI can already do or help with more of the job's tasks. Higher means companies "
+                    "in India are hiring faster. **High and to the right** is a path that's growing even though AI "
+                    "touches much of the work, so people who use AI well will be in demand there.")
+        st.plotly_chart(ui.ai_demand_map(DOMAINS, IN, ids, meta["demand_levels"],
+                                         meta["ai_score_range"]["median"], picked), width="stretch")
         ui.source_note(_src("msr", f"Scores run from 0 to {meta['ai_score_range']['max']} "
                                    f"({meta['ai_score_range']['max_occupation']}) across "
-                                   f"{meta['ai_score_range']['occupations']} occupations. Growth: BLS 2025–35."))
+                                   f"{meta['ai_score_range']['occupations']} occupations. "
+                                   "Demand: Indian hiring reports (see the Demand tab)."))
         st.info("ℹ️ " + meta["ai_caveat"])
         for d in picked:
             f = IN[d]
@@ -435,12 +429,11 @@ def career_outlook(user):
             c2.markdown('<div class="taskcol human"><h4>🧑 Work where people still lead</h4><ul>'
                         + "".join(f"<li>{html.escape(t)}</li>" for t in f["human_edge"]) + "</ul></div>",
                         unsafe_allow_html=True)
+            if f["proxy_note"]:
+                st.caption(f["proxy_note"])
             st.write("")
-        ui.source_note(_src("msr", "Work activities are O*NET activities that are a real part of each job "
-                                   "(from the study's activity weights), ranked by the study's AI success × scope score."))
 
     with t_skill:
-        meta = INSIGHTS["meta"]
         st.markdown("#### The skills employers expect to grow fastest by 2030")
         st.markdown(ui.chips(meta["wef_fastest_growing_skills"]), unsafe_allow_html=True)
         st.write("")
@@ -465,28 +458,25 @@ def career_outlook(user):
             f = IN[d]
             rows[f"{DOMAINS[d]['icon']} {short(d)}"] = {
                 "Your match": f"{results[d]['score']:.0f}%" if d in results else "Take the test",
-                "Median pay (US, 2025)": _usd(f["us_median_pay"]),
-                "Job growth 2025-35 (US)": f"+{f['growth_pct']}%",
-                "Jobs in 2025 (US)": f"{f['jobs_2025']:,}",
-                "Openings per year (US)": f"{f['openings_per_year']:,}" if f["openings_per_year"] else "not published separately",
+                "Starting jobs": ", ".join(f["scope"]["roles"]),
+                "Who hires": ", ".join(f["scope"]["employers"][:3]),
+                "Grows into": f["scope"]["ladder"][-1],
+                "Hiring demand in India": f'{_level("demand", d)["icon"]} {_level("demand", d)["label"]}',
                 "AI overlap score": f"{f['ai_score']:.2f} (above {f['ai_percentile']}% of jobs)",
-                "WEF 2030 trend": (f["wef_trend"] or "not listed").capitalize(),
+                "Work where people still lead": "; ".join(f["human_edge"][:2]),
                 "Skills to grow": ", ".join(f["future_skills"]),
                 "Coding / Math / People": f"{DOMAINS[d]['levels']['coding']} / {DOMAINS[d]['levels']['math']} / "
                                           f"{DOMAINS[d]['levels']['people']} (out of 5)",
-                "Official occupation used": f["occupation"],
+                "Roadmap length": f"~{sum(s.get('hours', 20) for s in DOMAINS[d]['roadmap'])} hours",
             }
-        st.dataframe(pd.DataFrame(rows), width="stretch", height=420)
-        for d in picked:
-            if IN[d]["proxy_note"]:
-                st.caption(f"{DOMAINS[d]['icon']} {short(d)}: {IN[d]['proxy_note']}")
+        st.dataframe(pd.DataFrame(rows), width="stretch", height=360)
         st.markdown("#### What each path needs from you")
         st.plotly_chart(ui.compare_chart(DOMAINS, picked), width="stretch")
-        ui.source_note(f'{_src("bls")} {_src("msr")} {_src("wef")}')
+        ui.source_note("Demand: Indian hiring reports (see the Demand tab). " + _src("msr") + " " + _src("wef_skills"))
 
     with t_coach:
-        st.markdown("Gemini reads the sourced figures above for your picked paths, plus your test results, "
-                    "and explains what they mean for you. It is told to use only these figures and not to invent any.")
+        st.markdown("Gemini reads the findings above for your picked paths, plus your test results, and explains "
+                    "what they mean for you. It is told to use only these findings and not to invent any numbers.")
         goal = storage.get_goal(user["username"])
         profile = (f"{user['display_name']}, {user.get('stream') or 'stream not given'} student in India. "
                    + ("Test matches: " + ", ".join(f"{short(d)} {results[d]['score']:.0f}%" for d in top) + ". "
@@ -497,10 +487,10 @@ def career_outlook(user):
         if st.button("✨ Analyse these paths for me", type="primary", key="outlook_ai_btn"):
             key, model = ai_or_warning()
             if key:
-                facts = [(DOMAINS[d]["name"], IN[d]) for d in picked]
-                text = show_stream(chatbot.outlook_analysis_stream(key, model, facts, profile,
-                                                                   INSIGHTS["meta"]["ai_caveat"]),
-                                   "Reading the data for your paths...")
+                facts = [(DOMAINS[d]["name"], {**IN[d],
+                                               "demand_label": _level("demand", d)["label"]}) for d in picked]
+                text = show_stream(chatbot.outlook_analysis_stream(key, model, facts, profile, meta["ai_caveat"]),
+                                   "Reading the findings for your paths...")
                 if text:
                     saved[key_] = text
                     storage.log_activity(user["username"], "outlook")
@@ -508,7 +498,7 @@ def career_outlook(user):
             st.markdown(saved[key_])
         if key_ in saved:
             st.download_button("⬇️ Download this analysis", saved[key_], file_name="career_outlook.md")
-            st.caption("AI can make mistakes. Check the figures against the sources in the other tabs.")
+            st.caption("AI can make mistakes. Check the findings against the sources in the other tabs.")
 
 
 # ======================= Roadmaps =======================

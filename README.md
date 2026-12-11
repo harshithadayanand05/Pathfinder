@@ -7,7 +7,7 @@ and keeps them going with streaks and badges. Built for **all streams**, not onl
 
 ## ✨ Features
 - **🎓 Free resources** (Roadmaps tab): hand-picked, link-checked free courses and YouTube channels for every domain (`data/learning_resources.json`), plus a live tutorial finder for any roadmap step in English, Hindi, Tamil, Telugu or Kannada that lists the pages it found
-- **📈 Career Outlook**: salary comparison, 10-year job growth, AI and automation risk, future skill demand, side-by-side comparison and a personal AI analysis, all from cited data
+- **📈 Career Outlook**: career scope (starting jobs, who hires, growth path), hiring demand in India, AI and automation risk, future skill demand, side-by-side comparison and a personal AI analysis, all from cited data
 - 🔐 **Login & sign-up**: passwords stored only as salted PBKDF2 hashes
 - 🔍 **Discovery test**: 7-question interest quiz + **22 hands-on mini tasks** across **11 domains**
   (Quick mode: 1 task per domain, Full mode: 2 per domain; answer options are shuffled)
@@ -32,19 +32,18 @@ and keeps them going with streaks and badges. Built for **all streams**, not onl
 UI/UX Design · Software Testing · Business/Product Analyst · Digital Marketing · Finance & Accounting
 
 ## 📈 Career Outlook (data sources)
-The **Career Outlook** page compares paths on pay, long-term growth, AI/automation risk and future skills.
-Every figure lives in `data/career_insights.json` with its source:
+The **Career Outlook** page compares paths on career scope, hiring demand in India, AI/automation risk and
+future skills. It doesn't show salaries. Every finding lives in `data/career_insights.json` with its source:
 
 | What | Source |
 |---|---|
-| Median pay (May 2025) and job growth 2025-35, US | [US Bureau of Labor Statistics, Occupational Outlook Handbook](https://www.bls.gov/ooh/) |
-| AI applicability score per job, plus which work activities AI helps with most and least | [Microsoft Research, *Working with AI* (Tomlinson et al.)](https://arxiv.org/abs/2507.07935), dataset [CC BY 4.0](https://github.com/microsoft/working-with-ai) |
-| Fastest-growing roles and skills, 2025-2030 | [World Economic Forum, Future of Jobs Report 2025](https://www.weforum.org/publications/the-future-of-jobs-report-2025/) |
-| Current salaries in India | Live Google Search through Gemini when you click the button; the source pages are listed with the result |
+| Career scope (starting jobs, employers, growth path) | Curated examples in `career_insights.json` (no figures) |
+| Hiring demand in India | Naukri JobSpeak (July 2025, March 2026), foundit Insights Tracker (2025, 2026), Quess IT Workforce Trends 2025 |
+| AI applicability score per job, and which work AI helps with most and least | [Microsoft Research, *Working with AI*](https://arxiv.org/abs/2507.07935), dataset [CC BY 4.0](https://github.com/microsoft/working-with-ai) |
+| Fastest-growing skills, 2025-2030 | [World Economic Forum, Future of Jobs Report 2025](https://www.weforum.org/publications/the-future-of-jobs-report-2025/) |
 
-Notes: BLS figures are for the US and are shown in dollars, never converted to rupees. Some paths use the
-closest official occupation (e.g. Cloud → Computer Network Architects); the app says so. A high AI score means
-AI overlaps with the job's tasks, not that the job will vanish.
+Where no reliable India-wide report covers a path, the app says "Not enough India data" instead of guessing.
+A high AI score means AI overlaps with the job's tasks, not that the job will vanish.
 
 ## How matching works
 `score = 40% interest quiz + 30% tasks correct + 30% enjoyment` — see `src/scoring.py`.
@@ -103,5 +102,4 @@ ADMIN_USERS = "your_username, another_admin"
 
 ## Planned
 - [ ] Cloud database (Firebase / Supabase) so data survives redeploys
-- [ ] Salary ranges and companies hiring per domain (from a verified source)
 - [ ] Hindi / regional language support
