@@ -1,0 +1,383 @@
+{
+ "meta": {
+  "updated": "2026-12",
+  "sources": {
+   "bls": {
+    "name": "US Bureau of Labor Statistics, Occupational Outlook Handbook",
+    "detail": "Median annual pay (May 2025) and employment projections (2025–35). US figures in US dollars.",
+    "url": "https://www.bls.gov/ooh/"
+   },
+   "msr": {
+    "name": "Microsoft Research, 'Working with AI: Measuring the Applicability of Generative AI to Occupations' (Tomlinson et al.)",
+    "detail": "AI applicability score per occupation, built from 200k real Bing Copilot conversations. Dataset v1.1, CC BY 4.0.",
+    "url": "https://github.com/microsoft/working-with-ai"
+   },
+   "wef": {
+    "name": "World Economic Forum, Future of Jobs Report 2025",
+    "detail": "Employer survey of 1,000+ companies: fastest-growing/declining roles and skills, 2025–2030.",
+    "url": "https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/2-jobs-outlook/"
+   },
+   "wef_skills": {
+    "name": "World Economic Forum, Future of Jobs Report 2025, Skills outlook",
+    "url": "https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/3-skills-outlook/"
+   }
+  },
+  "ai_score_range": {
+   "median": 0.143,
+   "max": 0.492,
+   "max_occupation": "Interpreters and Translators",
+   "occupations": 785
+  },
+  "wef_fastest_growing_skills": [
+   "AI and big data",
+   "Networks and cybersecurity",
+   "Technological literacy",
+   "Creative thinking",
+   "Resilience, flexibility and agility",
+   "Curiosity and lifelong learning",
+   "Leadership and social influence",
+   "Talent management",
+   "Analytical thinking",
+   "Environmental stewardship"
+  ],
+  "wef_declining_skills": [
+   "Manual dexterity, endurance and precision",
+   "Reading, writing and mathematics (small net decline)"
+  ],
+  "wef_skill_instability": "39% of workers' existing skill sets are expected to be transformed or become outdated over 2025–2030.",
+  "ai_caveat": "Microsoft's researchers say a high score means AI overlaps with many of the job's tasks. It does not mean the job will disappear: AI may assist the work rather than replace it.",
+  "skills_mapping_note": "The skill list is WEF's. Which skills PathFinder shows for each path is our own mapping, not WEF's."
+ },
+ "domains": {
+  "sde": {
+   "occupation": "Software Developers",
+   "soc": "15-1252",
+   "proxy_note": null,
+   "us_median_pay": 135980,
+   "growth_pct": 10,
+   "jobs_2025": 1717800,
+   "jobs_2035": 1889600,
+   "openings_per_year": null,
+   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "ai_score": 0.278,
+   "ai_percentile": 85,
+   "ai_strong": [
+    "Advise others on the design or use of technologies",
+    "Develop operational or technical procedures or standards",
+    "Document technical designs, procedures, or activities"
+   ],
+   "human_edge": [
+    "Assign work to others",
+    "Supervise personnel activities",
+    "Direct scientific or technical activities"
+   ],
+   "wef_trend": "growing",
+   "wef_note": "Software and Applications Developers are among the fastest-growing roles to 2030.",
+   "future_skills": [
+    "AI and big data",
+    "Technological literacy",
+    "Curiosity and lifelong learning"
+   ]
+  },
+  "aiml": {
+   "occupation": "Computer and Information Research Scientists",
+   "soc": "15-1221",
+   "proxy_note": "BLS has no separate 'ML engineer' occupation; this is the closest research-focused one.",
+   "us_median_pay": 140300,
+   "growth_pct": 22,
+   "jobs_2025": 38600,
+   "jobs_2035": 47100,
+   "openings_per_year": 2900,
+   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/computer-and-information-research-scientists.htm",
+   "ai_score": 0.169,
+   "ai_percentile": 59,
+   "ai_strong": [
+    "Develop technical specifications for products or operations",
+    "Assist scientists, scholars, or technical specialists with projects or research",
+    "Communicate with others about specifications or project details"
+   ],
+   "human_edge": [
+    "Evaluate project feasibility",
+    "Analyze data to improve operations",
+    "Develop organizational or program goals or objectives"
+   ],
+   "wef_trend": "growing",
+   "wef_note": "AI and Machine Learning Specialists are among the three fastest-growing roles to 2030.",
+   "future_skills": [
+    "AI and big data",
+    "Analytical thinking",
+    "Creative thinking"
+   ]
+  },
+  "data": {
+   "occupation": "Data Scientists",
+   "soc": "15-2051",
+   "proxy_note": "BLS has no separate 'data analyst' occupation; Data Scientists is the closest one, and analyst roles often pay less.",
+   "us_median_pay": 120230,
+   "growth_pct": 35,
+   "jobs_2025": 275600,
+   "jobs_2035": 372100,
+   "openings_per_year": 24800,
+   "bls_url": "https://www.bls.gov/ooh/math/data-scientists.htm",
+   "ai_score": 0.357,
+   "ai_percentile": 98,
+   "ai_strong": [
+    "Present research or technical information",
+    "Prepare informational or instructional materials",
+    "Advise others on the design or use of technologies"
+   ],
+   "human_edge": [
+    "Collect data about consumer needs or opinions",
+    "Monitor operations to ensure compliance with regulations or standards",
+    "Analyze data to improve operations"
+   ],
+   "wef_trend": "growing",
+   "wef_note": "Big Data Specialists are the fastest-growing role to 2030.",
+   "future_skills": [
+    "AI and big data",
+    "Analytical thinking",
+    "Curiosity and lifelong learning"
+   ]
+  },
+  "cloud": {
+   "occupation": "Computer Network Architects",
+   "soc": "15-1241",
+   "proxy_note": "BLS has no 'cloud engineer' occupation; network architects design cloud infrastructure, so they are the closest match.",
+   "us_median_pay": 134050,
+   "growth_pct": 8,
+   "jobs_2025": 181800,
+   "jobs_2035": 196300,
+   "openings_per_year": 9600,
+   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/computer-network-architects.htm",
+   "ai_score": 0.252,
+   "ai_percentile": 81,
+   "ai_strong": [
+    "Advise others on the design or use of technologies",
+    "Maintain current knowledge in area of expertise",
+    "Develop operational or technical procedures or standards"
+   ],
+   "human_edge": [
+    "Estimate project development or operational costs",
+    "Develop contingency or emergency response plans",
+    "Maintain operational records"
+   ],
+   "wef_trend": null,
+   "wef_note": null,
+   "future_skills": [
+    "Networks and cybersecurity",
+    "Technological literacy",
+    "Resilience, flexibility and agility"
+   ]
+  },
+  "security": {
+   "occupation": "Information Security Analysts",
+   "soc": "15-1212",
+   "proxy_note": null,
+   "us_median_pay": 129180,
+   "growth_pct": 21,
+   "jobs_2025": 192900,
+   "jobs_2035": 233400,
+   "openings_per_year": 14100,
+   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm",
+   "ai_score": 0.222,
+   "ai_percentile": 74,
+   "ai_strong": [
+    "Maintain current knowledge in area of expertise",
+    "Develop operational or technical procedures or standards",
+    "Resolve computer problems"
+   ],
+   "human_edge": [
+    "Implement security measures for computer or information systems",
+    "Maintain operational records",
+    "Test performance of computer or information systems"
+   ],
+   "wef_trend": "growing",
+   "wef_note": "Security Management Specialists rank in the top five fastest-growing roles to 2030.",
+   "future_skills": [
+    "Networks and cybersecurity",
+    "AI and big data",
+    "Analytical thinking"
+   ]
+  },
+  "mobile": {
+   "occupation": "Software Developers",
+   "soc": "15-1252",
+   "proxy_note": "BLS counts mobile developers inside Software Developers, so these figures are the same as SDE.",
+   "us_median_pay": 135980,
+   "growth_pct": 10,
+   "jobs_2025": 1717800,
+   "jobs_2035": 1889600,
+   "openings_per_year": null,
+   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "ai_score": 0.278,
+   "ai_percentile": 85,
+   "ai_strong": [
+    "Advise others on the design or use of technologies",
+    "Develop operational or technical procedures or standards",
+    "Document technical designs, procedures, or activities"
+   ],
+   "human_edge": [
+    "Assign work to others",
+    "Supervise personnel activities",
+    "Direct scientific or technical activities"
+   ],
+   "wef_trend": "growing",
+   "wef_note": "Software and Applications Developers are among the fastest-growing roles to 2030.",
+   "future_skills": [
+    "Technological literacy",
+    "Creative thinking",
+    "AI and big data"
+   ]
+  },
+  "design": {
+   "occupation": "Web and Digital Interface Designers",
+   "soc": "15-1255",
+   "proxy_note": null,
+   "us_median_pay": 104000,
+   "growth_pct": 6,
+   "jobs_2025": 132700,
+   "jobs_2035": 140700,
+   "openings_per_year": null,
+   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm",
+   "ai_score": 0.294,
+   "ai_percentile": 87,
+   "ai_strong": [
+    "Maintain current knowledge in area of expertise",
+    "Develop operational or technical procedures or standards",
+    "Document technical designs, procedures, or activities"
+   ],
+   "human_edge": [
+    "Coordinate regulatory compliance activities",
+    "Supervise personnel activities",
+    "Direct scientific or technical activities"
+   ],
+   "wef_trend": null,
+   "wef_note": null,
+   "future_skills": [
+    "Creative thinking",
+    "Technological literacy",
+    "Curiosity and lifelong learning"
+   ]
+  },
+  "testing": {
+   "occupation": "Software Quality Assurance Analysts and Testers",
+   "soc": "15-1253",
+   "proxy_note": null,
+   "us_median_pay": 104300,
+   "growth_pct": 6,
+   "jobs_2025": 187600,
+   "jobs_2035": 198900,
+   "openings_per_year": null,
+   "bls_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+   "ai_score": 0.328,
+   "ai_percentile": 93,
+   "ai_strong": [
+    "Advise others on the design or use of technologies",
+    "Develop operational or technical procedures or standards",
+    "Document technical designs, procedures, or activities"
+   ],
+   "human_edge": [
+    "Analyze data to improve operations",
+    "Design databases",
+    "Notify others of emergencies or problems"
+   ],
+   "wef_trend": null,
+   "wef_note": null,
+   "future_skills": [
+    "AI and big data",
+    "Technological literacy",
+    "Analytical thinking"
+   ]
+  },
+  "business": {
+   "occupation": "Management Analysts",
+   "soc": "13-1111",
+   "proxy_note": "BLS has no 'business analyst' occupation; management analysts do the closest work.",
+   "us_median_pay": 101860,
+   "growth_pct": 10,
+   "jobs_2025": 1077100,
+   "jobs_2035": 1184800,
+   "openings_per_year": 94100,
+   "bls_url": "https://www.bls.gov/ooh/business-and-financial/management-analysts.htm",
+   "ai_score": 0.353,
+   "ai_percentile": 97,
+   "ai_strong": [
+    "Present research or technical information",
+    "Advise others on business or operational matters",
+    "Develop operational or technical procedures or standards"
+   ],
+   "human_edge": [
+    "Analyze data to improve operations",
+    "Analyze business or financial data",
+    "Communicate with others about business strategies"
+   ],
+   "wef_trend": null,
+   "wef_note": null,
+   "future_skills": [
+    "Analytical thinking",
+    "Leadership and social influence",
+    "AI and big data"
+   ]
+  },
+  "marketing": {
+   "occupation": "Market Research Analysts and Marketing Specialists",
+   "soc": "13-1161",
+   "proxy_note": null,
+   "us_median_pay": 78760,
+   "growth_pct": 7,
+   "jobs_2025": 952700,
+   "jobs_2035": 1019400,
+   "openings_per_year": 82000,
+   "bls_url": "https://www.bls.gov/ooh/business-and-financial/market-research-analysts.htm",
+   "ai_score": 0.35,
+   "ai_percentile": 97,
+   "ai_strong": [
+    "Present research or technical information",
+    "Implement procedures or processes",
+    "Advise others on the design or use of technologies"
+   ],
+   "human_edge": [
+    "Monitor financial data or activities",
+    "Develop organizational policies, systems, or processes",
+    "Direct organizational operations, activities, or procedures"
+   ],
+   "wef_trend": null,
+   "wef_note": null,
+   "future_skills": [
+    "Creative thinking",
+    "AI and big data",
+    "Leadership and social influence"
+   ]
+  },
+  "finance": {
+   "occupation": "Financial and Investment Analysts",
+   "soc": "13-2051",
+   "proxy_note": null,
+   "us_median_pay": 103570,
+   "growth_pct": 7,
+   "jobs_2025": 443100,
+   "jobs_2035": 474100,
+   "openings_per_year": 29500,
+   "bls_url": "https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm",
+   "ai_score": 0.278,
+   "ai_percentile": 85,
+   "ai_strong": [
+    "Provide information to guests, clients, or customers",
+    "Explain technical details of products or services",
+    "Maintain current knowledge in area of expertise"
+   ],
+   "human_edge": [
+    "Evaluate condition of financial assets, property, or other resources",
+    "Analyze business or financial risks",
+    "Develop financial or business plans"
+   ],
+   "wef_trend": "mixed",
+   "wef_note": "FinTech Engineers are among the three fastest-growing roles, but Accountants and Auditors are among the fastest-declining.",
+   "future_skills": [
+    "Analytical thinking",
+    "AI and big data",
+    "Technological literacy"
+   ]
+  }
+ }
+}

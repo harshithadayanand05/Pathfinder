@@ -147,6 +147,27 @@ section[data-testid="stSidebar"] .stButton button {{background: transparent; bor
 /* progress bars */
 .stApp [data-testid="stProgress"] > div > div > div > div {{background: {TEAL};}}
 
+/* learning resources */
+.res {{background: #FFFFFF; border: 1px solid {LINE}; border-radius: 14px; padding: .8rem 1rem; margin-bottom: .6rem;}}
+.res.youtube {{border-left: 5px solid #D94A3D;}}
+.res.course {{border-left: 5px solid {TEAL};}}
+.res a {{font-weight: 700; color: {PINE}; text-decoration: none; font-size: 1.02rem;}}
+.res a:hover, .res a:focus {{text-decoration: underline;}}
+.res .by {{font-size: .82rem; color: {TEAL}; font-weight: 600; margin: .15rem 0 .3rem;}}
+.res .why {{font-size: .92rem; color: #3E5A52;}}
+
+/* career outlook */
+.src-note {{font-size: .82rem; color: #5B756D; margin: -.4rem 0 1rem; line-height: 1.45;}}
+.src-note a {{color: {TEAL};}}
+.taskcol {{background: #FFFFFF; border: 1px solid {LINE}; border-radius: 14px; padding: .9rem 1.1rem; height: 100%;}}
+.taskcol h4 {{margin: 0 0 .5rem; font-size: 1rem;}}
+.taskcol.ai {{border-left: 5px solid {SKY};}}
+.taskcol.human {{border-left: 5px solid {MARIGOLD};}}
+.taskcol li {{margin-bottom: .25rem; font-size: .93rem;}}
+.trend {{display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700;}}
+.trend.growing {{background: #DDF1EA; color: #1F6B57;}}
+.trend.mixed {{background: #FFF1D9; color: #8A5A0B;}}
+
 @media (prefers-reduced-motion: reduce) {{ * {{transition: none !important; animation: none !important;}} }}
 @media (max-width: 640px) {{ .hero {{padding: 1.6rem 1.3rem;}} .match {{grid-template-columns: 44px 1fr;}} .match .score {{grid-column: 2;}} }}
 </style>
@@ -261,3 +282,83 @@ def ring_progress(pct, color=TEAL):
             f'<circle cx="32" cy="32" r="{r}" fill="none" stroke="{color}" stroke-width="7" stroke-linecap="round" '
             f'stroke-dasharray="{c * pct:.1f} {c:.1f}" transform="rotate(-90 32 32)"/>'
             f'<text x="32" y="37" text-anchor="middle" font-family="Figtree" font-weight="700" font-size="14" fill="{PINE}">{pct:.0%}</text></svg>')
+
+
+# ---------------- career outlook charts ----------------
+def _base_layout(fig, height, **kw):
+    kw.setdefault("margin", dict(l=10, r=30, t=10, b=40))
+    fig.update_layout(height=height, font=FONT, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                      showlegend=False, **kw)
+    return fig
+
+
+def _merged(domains, insights, ids):
+    """Domains that share one official occupation (SDE and Mobile) are shown as a single mark."""
+    groups = {}
+    for d in ids:
+        groups.setdefault(insights[d]["occupation"], []).append(d)
+    return [(" / ".join(domains[d].get("short", d) for d in g), g, insights[g[0]]) for g in groups.values()]
+
+
+def outlook_bar(domains, insights, ids, field, fmt, axis_title, highlight=()):
+    """One horizontal bar per path, sorted, labelled at the end. Highlighted paths are drawn in marigold."""
+    rows = sorted(_merged(domains, insights, ids), key=lambda r: r[2][field])
+    fig = go.Figure(go.Bar(
+        y=[r[0] for r in rows], x=[r[2][field] for r in rows], orientation="h",
+        marker_color=[MARIGOLD if set(r[1]) & set(highlight) else TEAL for r in rows], marker_line_width=0,
+        text=[fmt(r[2][field]) for r in rows], textposition="outside", cliponaxis=False,
+        textfont=dict(color=PINE, size=12),
+        customdata=[r[2]["occupation"] for r in rows],
+        hovertemplate="%{y}<br>%{customdata}<br>" + axis_title + ": %{text}<extra></extra>"))
+    fig.update_xaxes(title=axis_title, gridcolor=LINE, zeroline=False, rangemode="tozero")
+    fig.update_yaxes(showgrid=False)
+    return _base_layout(fig, 70 + 34 * len(rows), bargap=.35)
+
+
+def jobs_slope(domains, insights, ids):
+    """Projected US jobs, 2025 to 2035 (BLS), one line per path, named at the right end."""
+    fig = go.Figure()
+    for label, group, f in _merged(domains, insights, ids):
+        color = domains[group[0]]["color"]
+        fig.add_scatter(x=["2025", "2035 (projected)"], y=[f["jobs_2025"], f["jobs_2035"]], mode="lines+markers+text",
+                        line=dict(color=color, width=2.5), marker=dict(size=9, color=color, line=dict(color="#FFF", width=2)),
+                        text=["", f"  {label} {f['growth_pct']:+d}%"], textposition="middle right",
+                        textfont=dict(color=PINE, size=12), cliponaxis=False,
+                        hovertemplate=label + "<br>%{x}: %{y:,} jobs<extra></extra>")
+    fig.update_yaxes(type="log", title="US jobs (log scale)", gridcolor=LINE, tickformat="~s")
+    fig.update_xaxes(showgrid=False)
+    return _base_layout(fig, 420, margin=dict(l=10, r=190, t=10, b=40))
+
+
+def ai_growth_map(domains, insights, ids, median_score, highlight=()):
+    """AI overlap (x) against projected job growth (y). Each path is labelled directly."""
+    rows = _merged(domains, insights, ids)
+    fig = go.Figure()
+    fig.add_vline(x=median_score, line=dict(color="#9DB3AC", dash="dot", width=1.5))
+    fig.add_annotation(x=median_score, y=1, yref="paper", text="median of all jobs", showarrow=False,
+                       xanchor="left", yanchor="top", xshift=4, font=dict(size=11, color="#6B847C"))
+    fig.add_scatter(
+        x=[r[2]["ai_score"] for r in rows], y=[r[2]["growth_pct"] for r in rows], mode="markers+text",
+        marker=dict(size=14, color=[MARIGOLD if set(r[1]) & set(highlight) else TEAL for r in rows],
+                    line=dict(color="#FFFFFF", width=2)),
+        text=[r[0] for r in rows], textposition="top center", textfont=dict(color=PINE, size=12), cliponaxis=False,
+        customdata=[[r[2]["occupation"], r[2]["ai_percentile"]] for r in rows],
+        hovertemplate="%{text}<br>%{customdata[0]}<br>AI overlap %{x:.2f} (above %{customdata[1]}% of jobs)"
+                      "<br>Growth 2025-35: %{y}%<extra></extra>")
+    fig.update_xaxes(title="AI overlap with the job's tasks (Microsoft Research score) →", gridcolor=LINE, zeroline=False)
+    fig.update_yaxes(title="US job growth 2025-35, %", gridcolor=LINE, zeroline=False)
+    return _base_layout(fig, 460, margin=dict(l=10, r=30, t=30, b=50))
+
+
+def source_note(text):
+    st.markdown(f'<div class="src-note">{text}</div>', unsafe_allow_html=True)
+
+
+def resource_list(items, kind):
+    """Cards for hand-picked learning resources: title (link), who made it, why it's good."""
+    icon = "▶️" if kind == "youtube" else "📘"
+    for r in items:
+        st.markdown(
+            f'<div class="res {kind}"><a href="{html.escape(r["url"])}" target="_blank" rel="noopener">'
+            f'{icon} {html.escape(r["title"])}</a><div class="by">{html.escape(r["by"])} · Free</div>'
+            f'<div class="why">{html.escape(r["why"])}</div></div>', unsafe_allow_html=True)

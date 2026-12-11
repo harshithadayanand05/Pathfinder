@@ -1,0 +1,467 @@
+{
+ "note": "Hand-picked free resources. Every link was checked in December 2026.",
+ "domains": {
+  "sde": {
+   "courses": [
+    {
+     "title": "CS50: Introduction to Computer Science",
+     "by": "Harvard",
+     "url": "https://cs50.harvard.edu/x/",
+     "why": "The best free start in programming, with problem sets and a free certificate."
+    },
+    {
+     "title": "Striver's A2Z DSA Sheet",
+     "by": "take U forward",
+     "url": "https://takeuforward.org/",
+     "why": "A step-by-step DSA problem list aimed at placements."
+    },
+    {
+     "title": "NPTEL courses (Programming, DSA, OS, DBMS)",
+     "by": "IITs / IISc",
+     "url": "https://nptel.ac.in/courses",
+     "why": "Free IIT lectures; the proctored certificate exam is optional and paid."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "take U forward",
+     "by": "Striver",
+     "url": "https://www.youtube.com/c/takeUforward",
+     "why": "Placement DSA: arrays to DP and graphs, with the A2Z playlist."
+    },
+    {
+     "title": "freeCodeCamp.org",
+     "by": "freeCodeCamp",
+     "url": "https://www.youtube.com/freecodecamp",
+     "why": "Full-length free courses on almost every language and framework."
+    },
+    {
+     "title": "CS50",
+     "by": "Harvard",
+     "url": "https://www.youtube.com/@cs50",
+     "why": "All CS50 lectures, including CS50 Python and CS50 Web."
+    }
+   ]
+  },
+  "aiml": {
+   "courses": [
+    {
+     "title": "Machine Learning Crash Course",
+     "by": "Google",
+     "url": "https://developers.google.com/machine-learning/crash-course",
+     "why": "A short, practical ML course with exercises."
+    },
+    {
+     "title": "Practical Deep Learning for Coders",
+     "by": "fast.ai",
+     "url": "https://course.fast.ai/",
+     "why": "Build working deep-learning models first, then learn the theory."
+    },
+    {
+     "title": "Kaggle Learn",
+     "by": "Kaggle",
+     "url": "https://www.kaggle.com/learn",
+     "why": "Hands-on micro-courses in Python, pandas and ML, run in the browser."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "StatQuest with Josh Starmer",
+     "by": "Josh Starmer",
+     "url": "https://www.youtube.com/@statquest",
+     "why": "The clearest explanations of statistics and ML algorithms."
+    },
+    {
+     "title": "3Blue1Brown",
+     "by": "Grant Sanderson",
+     "url": "https://www.youtube.com/@3blue1brown",
+     "why": "Visual intuition for linear algebra, calculus and neural networks."
+    },
+    {
+     "title": "Andrej Karpathy",
+     "by": "Andrej Karpathy",
+     "url": "https://www.youtube.com/@AndrejKarpathy",
+     "why": "Build neural networks and GPT from scratch (after the basics)."
+    }
+   ]
+  },
+  "data": {
+   "courses": [
+    {
+     "title": "Kaggle Learn: Intro to SQL and Pandas",
+     "by": "Kaggle",
+     "url": "https://www.kaggle.com/learn",
+     "why": "Free, short, browser-based SQL and pandas practice."
+    },
+    {
+     "title": "Power BI learning paths",
+     "by": "Microsoft Learn",
+     "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+     "why": "The official free Power BI course."
+    },
+    {
+     "title": "Statistics and probability",
+     "by": "Khan Academy",
+     "url": "https://www.khanacademy.org/math/statistics-probability",
+     "why": "The statistics every analyst needs."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Alex The Analyst",
+     "by": "Alex Freberg",
+     "url": "https://www.youtube.com/@AlexTheAnalyst",
+     "why": "A free Data Analyst Bootcamp: SQL, Excel, Tableau, Power BI, Python and projects."
+    },
+    {
+     "title": "Leila Gharani",
+     "by": "Leila Gharani",
+     "url": "https://www.youtube.com/@LeilaGharani",
+     "why": "Practical modern Excel: formulas, Power Query, dashboards."
+    },
+    {
+     "title": "StatQuest with Josh Starmer",
+     "by": "Josh Starmer",
+     "url": "https://www.youtube.com/@statquest",
+     "why": "Statistics explained simply."
+    }
+   ]
+  },
+  "cloud": {
+   "courses": [
+    {
+     "title": "AWS Cloud Practitioner Essentials",
+     "by": "AWS",
+     "url": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/",
+     "why": "AWS's own free intro course."
+    },
+    {
+     "title": "DevOps Bootcamp (course page)",
+     "by": "WeMakeDevs / Kunal Kushwaha",
+     "url": "https://github.com/kunal-kushwaha/DevOps-Bootcamp",
+     "why": "Notes, assignments and lecture links for a free DevOps bootcamp."
+    },
+    {
+     "title": "Linux Journey",
+     "by": "linuxjourney.com",
+     "url": "https://linuxjourney.com/",
+     "why": "Learn Linux step by step, the base of all cloud work."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "TechWorld with Nana",
+     "by": "Nana Janashia",
+     "url": "https://www.youtube.com/@TechWorldwithNana",
+     "why": "Docker, Kubernetes, CI/CD and DevOps explained very clearly."
+    },
+    {
+     "title": "DevOps Bootcamp playlist",
+     "by": "Kunal Kushwaha",
+     "url": "https://www.youtube.com/playlist?list=PL9gnSGHSqcnoqBXdMwUTRod4Gi3eac2Ak",
+     "why": "A free, structured DevOps course for beginners."
+    },
+    {
+     "title": "freeCodeCamp.org",
+     "by": "freeCodeCamp",
+     "url": "https://www.youtube.com/freecodecamp",
+     "why": "Full AWS, Azure, Terraform and Kubernetes courses."
+    }
+   ]
+  },
+  "security": {
+   "courses": [
+    {
+     "title": "Web Security Academy",
+     "by": "PortSwigger",
+     "url": "https://portswigger.net/web-security",
+     "why": "Free labs for every major web vulnerability."
+    },
+    {
+     "title": "TryHackMe (free rooms)",
+     "by": "TryHackMe",
+     "url": "https://tryhackme.com/",
+     "why": "Guided hacking practice in the browser; many rooms are free."
+    },
+    {
+     "title": "picoCTF",
+     "by": "Carnegie Mellon University",
+     "url": "https://picoctf.org/",
+     "why": "Beginner capture-the-flag challenges."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Professor Messer",
+     "by": "James Messer",
+     "url": "https://www.youtube.com/@professormesser",
+     "why": "Full free courses for CompTIA Network+ and Security+."
+    },
+    {
+     "title": "NetworkChuck",
+     "by": "Chuck Keith",
+     "url": "https://www.youtube.com/@NetworkChuck",
+     "why": "Networking, Linux and hacking basics in an easy style."
+    },
+    {
+     "title": "freeCodeCamp.org",
+     "by": "freeCodeCamp",
+     "url": "https://www.youtube.com/freecodecamp",
+     "why": "Long ethical-hacking and networking courses."
+    }
+   ]
+  },
+  "mobile": {
+   "courses": [
+    {
+     "title": "Android Basics with Compose",
+     "by": "Google",
+     "url": "https://developer.android.com/courses",
+     "why": "Google's official free course: Kotlin and Jetpack Compose from zero."
+    },
+    {
+     "title": "Flutter: Get started",
+     "by": "Flutter team",
+     "url": "https://docs.flutter.dev/get-started",
+     "why": "The official free path for cross-platform apps."
+    },
+    {
+     "title": "Firebase documentation",
+     "by": "Google",
+     "url": "https://firebase.google.com/docs",
+     "why": "Login, database and storage for your apps."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Philipp Lackner",
+     "by": "Philipp Lackner",
+     "url": "https://www.youtube.com/@PhilippLackner",
+     "why": "Modern Android with Kotlin and Jetpack Compose."
+    },
+    {
+     "title": "Android Developers",
+     "by": "Google",
+     "url": "https://www.youtube.com/@AndroidDevelopers",
+     "why": "Official Android tutorials and updates."
+    },
+    {
+     "title": "freeCodeCamp.org",
+     "by": "freeCodeCamp",
+     "url": "https://www.youtube.com/freecodecamp",
+     "why": "Full Flutter and Android courses."
+    }
+   ]
+  },
+  "design": {
+   "courses": [
+    {
+     "title": "Figma Learn",
+     "by": "Figma",
+     "url": "https://help.figma.com/hc/en-us",
+     "why": "Official free Figma tutorials and the beginner course."
+    },
+    {
+     "title": "UX articles and videos",
+     "by": "Nielsen Norman Group",
+     "url": "https://www.nngroup.com/articles/",
+     "why": "Research-backed UX guidance, e.g. the 10 usability heuristics."
+    },
+    {
+     "title": "Figma Community files",
+     "by": "Figma",
+     "url": "https://www.figma.com/community",
+     "why": "Study and remix real designs and UI kits."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Figma",
+     "by": "Figma",
+     "url": "https://www.youtube.com/@Figma",
+     "why": "Official channel, including the Figma for Beginners playlist."
+    },
+    {
+     "title": "NN/g (Nielsen Norman Group)",
+     "by": "NN/g",
+     "url": "https://www.youtube.com/@NNgroup",
+     "why": "Short videos on UX research and design principles."
+    },
+    {
+     "title": "freeCodeCamp.org",
+     "by": "freeCodeCamp",
+     "url": "https://www.youtube.com/freecodecamp",
+     "why": "A free 6-hour Figma UI/UX course."
+    }
+   ]
+  },
+  "testing": {
+   "courses": [
+    {
+     "title": "Playwright for Python",
+     "by": "Microsoft",
+     "url": "https://playwright.dev/python/docs/intro",
+     "why": "Official docs for the most in-demand UI test tool."
+    },
+    {
+     "title": "Postman Learning Center",
+     "by": "Postman",
+     "url": "https://learning.postman.com/",
+     "why": "Free API testing lessons."
+    },
+    {
+     "title": "QA roadmap",
+     "by": "roadmap.sh",
+     "url": "https://roadmap.sh/qa",
+     "why": "What to learn, in order."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Automation Step by Step",
+     "by": "Raghav Pal",
+     "url": "https://www.youtube.com/@raghavpal",
+     "why": "Beginner courses on Selenium, Cypress, Playwright, API testing and CI."
+    },
+    {
+     "title": "freeCodeCamp.org",
+     "by": "freeCodeCamp",
+     "url": "https://www.youtube.com/freecodecamp",
+     "why": "Full testing and Python courses."
+    },
+    {
+     "title": "CS50",
+     "by": "Harvard",
+     "url": "https://www.youtube.com/@cs50",
+     "why": "CS50 Python, including its lecture on unit tests."
+    }
+   ]
+  },
+  "business": {
+   "courses": [
+    {
+     "title": "Agile Coach",
+     "by": "Atlassian",
+     "url": "https://www.atlassian.com/agile",
+     "why": "Free guides to agile, scrum and user stories."
+    },
+    {
+     "title": "Product manager roadmap",
+     "by": "roadmap.sh",
+     "url": "https://roadmap.sh/product-manager",
+     "why": "The skills a product or business analyst needs."
+    },
+    {
+     "title": "Kaggle Learn: Intro to SQL",
+     "by": "Kaggle",
+     "url": "https://www.kaggle.com/learn/intro-to-sql",
+     "why": "SQL is asked in almost every analyst interview."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Alex The Analyst",
+     "by": "Alex Freberg",
+     "url": "https://www.youtube.com/@AlexTheAnalyst",
+     "why": "SQL, Excel and Power BI for analysts."
+    },
+    {
+     "title": "Leila Gharani",
+     "by": "Leila Gharani",
+     "url": "https://www.youtube.com/@LeilaGharani",
+     "why": "Excel and data skills used in business roles."
+    },
+    {
+     "title": "NPTEL",
+     "by": "IITs / IISc",
+     "url": "https://www.youtube.com/iit",
+     "why": "Free IIT courses on management, economics and operations."
+    }
+   ]
+  },
+  "marketing": {
+   "courses": [
+    {
+     "title": "Google Skillshop",
+     "by": "Google",
+     "url": "https://skillshop.withgoogle.com/",
+     "why": "Free Google Ads and Analytics courses with free certifications."
+    },
+    {
+     "title": "HubSpot Academy",
+     "by": "HubSpot",
+     "url": "https://academy.hubspot.com/",
+     "why": "Free content, email and inbound marketing courses with certificates."
+    },
+    {
+     "title": "SEO Course for Beginners",
+     "by": "Ahrefs",
+     "url": "https://ahrefs.com/academy/seo-training-course",
+     "why": "A free 2-hour SEO course, no sign-up needed."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Ahrefs",
+     "by": "Ahrefs",
+     "url": "https://www.youtube.com/@AhrefsCom",
+     "why": "SEO, content and YouTube marketing tutorials."
+    },
+    {
+     "title": "freeCodeCamp.org",
+     "by": "freeCodeCamp",
+     "url": "https://www.youtube.com/freecodecamp",
+     "why": "Full digital marketing and SEO courses."
+    },
+    {
+     "title": "Leila Gharani",
+     "by": "Leila Gharani",
+     "url": "https://www.youtube.com/@LeilaGharani",
+     "why": "Excel for campaign reports and analytics."
+    }
+   ]
+  },
+  "finance": {
+   "courses": [
+    {
+     "title": "Finance and capital markets",
+     "by": "Khan Academy",
+     "url": "https://www.khanacademy.org/economics-finance-domain",
+     "why": "Free basics of accounting, interest, stocks and bonds."
+    },
+    {
+     "title": "Damodaran Online",
+     "by": "Prof. Aswath Damodaran, NYU",
+     "url": "https://pages.stern.nyu.edu/~adamodar/",
+     "why": "Free valuation and corporate finance classes, slides and data."
+    },
+    {
+     "title": "CFI free resources",
+     "by": "Corporate Finance Institute",
+     "url": "https://corporatefinanceinstitute.com/resources/",
+     "why": "Guides to financial modelling and analysis."
+    }
+   ],
+   "youtube": [
+    {
+     "title": "Aswath Damodaran",
+     "by": "Aswath Damodaran",
+     "url": "https://www.youtube.com/@AswathDamodaranonValuation",
+     "why": "Full valuation and corporate finance lecture series."
+    },
+    {
+     "title": "Leila Gharani",
+     "by": "Leila Gharani",
+     "url": "https://www.youtube.com/@LeilaGharani",
+     "why": "Excel for financial analysis."
+    },
+    {
+     "title": "Khan Academy",
+     "by": "Khan Academy",
+     "url": "https://www.youtube.com/@khanacademy",
+     "why": "Short finance and economics lessons."
+    }
+   ]
+  }
+ }
+}

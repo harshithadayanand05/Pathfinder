@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from src import auth, chatbot, gamification, planner, sharecard, storage, ui
-from src.data_loader import load_domains, load_questions
+from src.data_loader import load_domains, load_insights, load_questions, load_resources
 from src.scoring import calculate_scores, top_matches
 
 st.set_page_config(page_title="PathFinder", page_icon="🧭", layout="wide")
@@ -20,9 +20,13 @@ storage.init_db()
 ui.inject_css()
 DOMAINS = load_domains()
 QUESTIONS = load_questions()
+INSIGHTS = load_insights()
+IN = INSIGHTS["domains"]
+RESOURCES = load_resources()["domains"]
 STREAMS = ["Engineering", "Science", "Commerce", "Arts / Humanities", "Other"]
 
 DASH, DISC, RES, EXPL = "🏠 Dashboard", "🔍 Discover", "🎯 My Results", "🧰 Explore & Compare"
+OUTLOOK = "📈 Career Outlook"
 ROAD, MENTOR, INTV, CV = "🗺️ Roadmaps", "💬 AI Mentor", "🎤 Interview Practice", "📄 Resume Check"
 ACH, LB, ADMIN = "🏅 Achievements", "🏆 Leaderboard", "📊 College Insights"
 
@@ -258,6 +262,10 @@ def my_results(user):
         for rank, d_id in enumerate(top, start=1):
             ui.match_card(rank, DOMAINS[d_id], results[d_id]["score"], results[d_id]["reasons"])
             st.button(f"Start the {short(d_id)} roadmap →", key=f"go_{d_id}", on_click=go_to, args=(ROAD, d_id))
+        st.button(f"🎓 Free courses and YouTube for {short(top[0])}", key="go_learn",
+                  on_click=go_to, args=(ROAD, top[0]), width="stretch")
+        st.button("📈 Compare pay, growth and AI risk for these paths", key="go_outlook",
+                  on_click=go_to, args=(OUTLOOK,), width="stretch")
     with right:
         st.markdown("#### Your match across all domains")
         st.plotly_chart(ui.radar_chart(DOMAINS, results), width="stretch")
@@ -300,6 +308,8 @@ def explore(user):
     if not picked:
         return
     st.plotly_chart(ui.compare_chart(DOMAINS, picked), width="stretch")
+    st.button("📈 See pay, job growth and AI risk for these paths", key="explore_outlook",
+              on_click=go_to, args=(OUTLOOK,))
 
     rows = {short(d): {
         "Coding needed": "●" * DOMAINS[d]["levels"]["coding"],
@@ -319,6 +329,188 @@ def explore(user):
             ui.projects_and_certs(DOMAINS[d])
 
 
+# ======================= Career Outlook =======================
+def _src(key, extra=""):
+    src = INSIGHTS["meta"]["sources"][key]
+    return f'Source: <a href="{src["url"]}" target="_blank">{html.escape(src["name"])}</a>. {extra}'
+
+
+def _usd(v):
+    return f"${v / 1000:,.0f}k"
+
+
+def _india_salaries(picked):
+    st.markdown("#### 🇮🇳 Current salaries in India")
+    st.markdown("There is no official per-role salary dataset for India, so PathFinder searches the web live "
+                "and shows exactly which pages each figure came from.")
+    roles = tuple(sorted(DOMAINS[d]["name"] for d in picked))
+    cache = ss.setdefault("india_pay", {})
+    if st.button("🔎 Search current India salaries", key="india_pay_btn"):
+        key, model = ai_or_warning()
+        if key:
+            start = time.time()
+            with st.spinner("Searching salary pages..."):
+                try:
+                    cache[roles] = (*chatbot.india_salary_search(key, model, list(roles)), date.today().isoformat())
+                except Exception as e:
+                    st.error(chatbot.friendly_error(e))
+            if roles in cache:
+                st.caption(f"⚡ Found in {time.time() - start:.1f} s")
+    if roles in cache:
+        text, sources, day = cache[roles]
+        with st.container(border=True):
+            st.markdown(text or "No figures were found.")
+            if sources:
+                st.markdown("**Pages the figures came from:**\n" +
+                            "\n".join(f"- [{t}]({u})" for t, u in sources[:8]))
+            else:
+                st.warning("The search returned no source pages, so treat these figures as unverified.")
+            st.caption(f"Searched on {day}. Salary sites collect self-reported pay and differ from each other. "
+                       "Open the links before you rely on a number.")
+
+
+def career_outlook(user):
+    ui.hero("📈 Career Outlook", "Pay, long-term job growth, AI risk and future skills for each path, "
+                                  "from official data with sources.")
+    ids = list(DOMAINS)
+    results, top = user_top(user)
+    picked = st.multiselect("Paths to focus on (2-4)", ids, default=top or ["sde", "data", "security"],
+                            max_selections=4, format_func=lambda k: f"{DOMAINS[k]['icon']} {short(k)}",
+                            key="outlook_pick")
+    if not picked:
+        st.info("Pick at least one path to see its outlook.")
+        return
+    st.caption("Your picks are highlighted in gold; every other path is shown in green for context.")
+    t_pay, t_grow, t_ai, t_skill, t_side, t_coach = st.tabs(
+        ["💰 Salary", "📈 Long-term growth", "🤖 AI & automation", "🧠 Future skills", "⚖️ Side by side", "✨ AI analysis"])
+
+    with t_pay:
+        st.markdown("#### Median yearly pay for each path (United States)")
+        st.plotly_chart(ui.outlook_bar(DOMAINS, IN, ids, "us_median_pay", _usd, "Median pay, US$ per year", picked),
+                        width="stretch")
+        ui.source_note(_src("bls", "Median pay in May 2025, all experience levels. These are US figures in dollars: "
+                                   "don't convert them to rupees, because pay levels and living costs differ. "
+                                   "Use them to compare paths with each other."))
+        _india_salaries(picked)
+
+    with t_grow:
+        st.markdown("#### Projected job growth, 2025 to 2035")
+        st.plotly_chart(ui.outlook_bar(DOMAINS, IN, ids, "growth_pct", lambda v: f"+{v}%",
+                                       "Projected growth in US jobs, %", picked), width="stretch")
+        ui.source_note(_src("bls", "Projected change in the number of US jobs over ten years."))
+        st.markdown("#### How many jobs that means for your picks")
+        st.plotly_chart(ui.jobs_slope(DOMAINS, IN, picked), width="stretch")
+        ui.source_note(_src("bls", "2035 = 2025 jobs × BLS projected growth."))
+        st.markdown("#### What employers worldwide expect (WEF, 2025–2030)")
+        for d in picked:
+            f = IN[d]
+            if f["wef_trend"]:
+                st.markdown(f'{DOMAINS[d]["icon"]} **{short(d)}** <span class="trend {f["wef_trend"]}">'
+                            f'{"Growing" if f["wef_trend"] == "growing" else "Mixed"}</span> {html.escape(f["wef_note"])}',
+                            unsafe_allow_html=True)
+            else:
+                st.markdown(f'{DOMAINS[d]["icon"]} **{short(d)}**: not named in the WEF lists of fastest-growing '
+                            "or fastest-declining roles.")
+        ui.source_note(_src("wef"))
+
+    with t_ai:
+        meta = INSIGHTS["meta"]
+        st.markdown("#### AI overlap vs. job growth")
+        st.markdown("Right means AI can already do or help with more of the job's tasks. "
+                    "Up means more jobs are expected. **Up and to the right** is a path that's growing "
+                    "even though AI touches much of the work, so people who use AI well will be in demand there.")
+        st.plotly_chart(ui.ai_growth_map(DOMAINS, IN, ids, meta["ai_score_range"]["median"], picked), width="stretch")
+        ui.source_note(_src("msr", f"Scores run from 0 to {meta['ai_score_range']['max']} "
+                                   f"({meta['ai_score_range']['max_occupation']}) across "
+                                   f"{meta['ai_score_range']['occupations']} occupations. Growth: BLS 2025–35."))
+        st.info("ℹ️ " + meta["ai_caveat"])
+        for d in picked:
+            f = IN[d]
+            st.markdown(f"##### {DOMAINS[d]['icon']} {DOMAINS[d]['name']}: AI score {f['ai_score']:.2f}, "
+                        f"higher than {f['ai_percentile']}% of jobs")
+            c1, c2 = st.columns(2)
+            c1.markdown('<div class="taskcol ai"><h4>🤖 Work AI already helps with most</h4><ul>'
+                        + "".join(f"<li>{html.escape(t)}</li>" for t in f["ai_strong"]) + "</ul></div>",
+                        unsafe_allow_html=True)
+            c2.markdown('<div class="taskcol human"><h4>🧑 Work where people still lead</h4><ul>'
+                        + "".join(f"<li>{html.escape(t)}</li>" for t in f["human_edge"]) + "</ul></div>",
+                        unsafe_allow_html=True)
+            st.write("")
+        ui.source_note(_src("msr", "Work activities are O*NET activities that are a real part of each job "
+                                   "(from the study's activity weights), ranked by the study's AI success × scope score."))
+
+    with t_skill:
+        meta = INSIGHTS["meta"]
+        st.markdown("#### The skills employers expect to grow fastest by 2030")
+        st.markdown(ui.chips(meta["wef_fastest_growing_skills"]), unsafe_allow_html=True)
+        st.write("")
+        c1, c2 = st.columns(2)
+        ui.stat(c1, "39%", "of workers' current skills are expected to change by 2030")
+        ui.stat(c2, "#1", "AI and big data: the fastest-growing skill")
+        ui.source_note(_src("wef_skills", "Skills expected to decline: " + "; ".join(meta["wef_declining_skills"]) + "."))
+        st.markdown("#### What to build for your paths")
+        for d in picked:
+            f = IN[d]
+            with st.container(border=True):
+                st.markdown(f"**{DOMAINS[d]['icon']} {DOMAINS[d]['name']}**")
+                st.markdown("Growing skills that fit this path: " + ui.chips(f["future_skills"]), unsafe_allow_html=True)
+                st.markdown("Skills on your roadmap: " + ui.chips(DOMAINS[d]["skills"]), unsafe_allow_html=True)
+                st.markdown("Hardest for AI to do in this job, so worth getting good at: "
+                            + "; ".join(t.lower() for t in f["human_edge"]) + ".")
+        ui.source_note(html.escape(meta["skills_mapping_note"]) + " Hardest-for-AI tasks: Microsoft Research data.")
+
+    with t_side:
+        rows = {}
+        for d in picked:
+            f = IN[d]
+            rows[f"{DOMAINS[d]['icon']} {short(d)}"] = {
+                "Your match": f"{results[d]['score']:.0f}%" if d in results else "Take the test",
+                "Median pay (US, 2025)": _usd(f["us_median_pay"]),
+                "Job growth 2025-35 (US)": f"+{f['growth_pct']}%",
+                "Jobs in 2025 (US)": f"{f['jobs_2025']:,}",
+                "Openings per year (US)": f"{f['openings_per_year']:,}" if f["openings_per_year"] else "not published separately",
+                "AI overlap score": f"{f['ai_score']:.2f} (above {f['ai_percentile']}% of jobs)",
+                "WEF 2030 trend": (f["wef_trend"] or "not listed").capitalize(),
+                "Skills to grow": ", ".join(f["future_skills"]),
+                "Coding / Math / People": f"{DOMAINS[d]['levels']['coding']} / {DOMAINS[d]['levels']['math']} / "
+                                          f"{DOMAINS[d]['levels']['people']} (out of 5)",
+                "Official occupation used": f["occupation"],
+            }
+        st.dataframe(pd.DataFrame(rows), width="stretch", height=420)
+        for d in picked:
+            if IN[d]["proxy_note"]:
+                st.caption(f"{DOMAINS[d]['icon']} {short(d)}: {IN[d]['proxy_note']}")
+        st.markdown("#### What each path needs from you")
+        st.plotly_chart(ui.compare_chart(DOMAINS, picked), width="stretch")
+        ui.source_note(f'{_src("bls")} {_src("msr")} {_src("wef")}')
+
+    with t_coach:
+        st.markdown("Gemini reads the sourced figures above for your picked paths, plus your test results, "
+                    "and explains what they mean for you. It is told to use only these figures and not to invent any.")
+        goal = storage.get_goal(user["username"])
+        profile = (f"{user['display_name']}, {user.get('stream') or 'stream not given'} student in India. "
+                   + ("Test matches: " + ", ".join(f"{short(d)} {results[d]['score']:.0f}%" for d in top) + ". "
+                      if top else "Has not taken the PathFinder test yet. ")
+                   + (f"Their goal: {goal['text']} (by {goal['target_date']}). " if goal else ""))
+        key_ = tuple(picked)
+        saved = ss.setdefault("outlook_ai", {})
+        if st.button("✨ Analyse these paths for me", type="primary", key="outlook_ai_btn"):
+            key, model = ai_or_warning()
+            if key:
+                facts = [(DOMAINS[d]["name"], IN[d]) for d in picked]
+                text = show_stream(chatbot.outlook_analysis_stream(key, model, facts, profile,
+                                                                   INSIGHTS["meta"]["ai_caveat"]),
+                                   "Reading the data for your paths...")
+                if text:
+                    saved[key_] = text
+                    storage.log_activity(user["username"], "outlook")
+        elif key_ in saved:
+            st.markdown(saved[key_])
+        if key_ in saved:
+            st.download_button("⬇️ Download this analysis", saved[key_], file_name="career_outlook.md")
+            st.caption("AI can make mistakes. Check the figures against the sources in the other tabs.")
+
+
 # ======================= Roadmaps =======================
 def roadmaps(user):
     uname = user["username"]
@@ -336,7 +528,8 @@ def roadmaps(user):
     if len(done) == len(steps):
         st.success("🏆 You finished this roadmap! Time to build projects and apply.")
 
-    tab_steps, tab_plan, tab_goal, tab_proj = st.tabs(["✅ Steps", "📅 Study planner", "🎯 My goal", "🛠️ Projects & certs"])
+    tab_steps, tab_learn, tab_plan, tab_goal, tab_proj = st.tabs(
+        ["✅ Steps", "🎓 Free resources", "📅 Study planner", "🎯 My goal", "🛠️ Projects & certs"])
     with tab_steps:
         for i, s in enumerate(steps):
             with st.container(border=True):
@@ -385,6 +578,55 @@ def roadmaps(user):
 
     with tab_proj:
         ui.projects_and_certs(d)
+
+    with tab_learn:
+        free_resources(user, d_id, steps, done)
+
+
+def free_resources(user, d_id, steps, done):
+    d, res = DOMAINS[d_id], RESOURCES.get(d_id, {})
+    st.markdown(f"#### Best free ways to learn {short(d_id)}")
+    st.caption("Hand-picked and link-checked. Everything here is free to learn from; some sites charge only "
+               "for optional certificates.")
+    left, right = st.columns(2)
+    with left:
+        st.markdown("##### 📘 Free courses")
+        ui.resource_list(res.get("courses", []), "course")
+    with right:
+        st.markdown("##### ▶️ YouTube")
+        ui.resource_list(res.get("youtube", []), "youtube")
+
+    st.divider()
+    st.markdown("#### 🔎 Find tutorials for one step")
+    st.markdown("Pick a step of your roadmap. Gemini searches the web for current free YouTube tutorials and "
+                "courses, and lists the pages it found.")
+    todo = [i for i in range(len(steps)) if i not in done] or list(range(len(steps)))
+    c1, c2 = st.columns([3, 1])
+    i = c1.selectbox("Step", todo, format_func=lambda k: f"Step {k + 1}: {steps[k]['step']}", key=f"tut_step_{d_id}")
+    lang = c2.selectbox("Language", ["English", "Hindi", "Tamil", "Telugu", "Kannada"], key="tut_lang")
+    cache = ss.setdefault("tutorials", {})
+    cache_key = (d_id, i, lang)
+    if st.button("🔎 Find tutorials", key=f"tut_btn_{d_id}"):
+        key, model = ai_or_warning()
+        if key:
+            start = time.time()
+            with st.spinner("Searching for tutorials..."):
+                try:
+                    cache[cache_key] = chatbot.find_tutorials(key, model, d["name"], steps[i]["step"], lang)
+                    storage.log_activity(user["username"], "learn")
+                except Exception as e:
+                    st.error(chatbot.friendly_error(e))
+            if cache_key in cache:
+                st.caption(f"⚡ Found in {time.time() - start:.1f} s")
+    if cache_key in cache:
+        text, sources = cache[cache_key]
+        with st.container(border=True):
+            st.markdown(text or "Nothing found. Try another step or language.")
+            if sources:
+                st.markdown("**Pages found by the search** (open these to watch or enrol):\n"
+                            + "\n".join(f"- [{html.escape(t)}]({u})" for t, u in sources[:8]))
+            else:
+                st.warning("The search returned no links, so treat these suggestions as unverified.")
 
 
 # ======================= AI Mentor =======================
@@ -620,7 +862,7 @@ if not ss.user:
     auth_page()
 else:
     user = ss.user
-    pages = {DASH: dashboard, DISC: discover, RES: my_results, EXPL: explore, ROAD: roadmaps,
+    pages = {DASH: dashboard, DISC: discover, RES: my_results, EXPL: explore, OUTLOOK: career_outlook, ROAD: roadmaps,
              MENTOR: ai_mentor, INTV: interview, CV: resume_check, ACH: achievements, LB: leaderboard}
     if is_admin(user):
         pages[ADMIN] = college_insights

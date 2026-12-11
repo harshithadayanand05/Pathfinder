@@ -6,6 +6,8 @@ each domain, then it recommends the best-matching domains, gives a roadmap, an A
 and keeps them going with streaks and badges. Built for **all streams**, not only engineering.
 
 ## ✨ Features
+- **🎓 Free resources** (Roadmaps tab): hand-picked, link-checked free courses and YouTube channels for every domain (`data/learning_resources.json`), plus a live tutorial finder for any roadmap step in English, Hindi, Tamil, Telugu or Kannada that lists the pages it found
+- **📈 Career Outlook**: salary comparison, 10-year job growth, AI and automation risk, future skill demand, side-by-side comparison and a personal AI analysis, all from cited data
 - 🔐 **Login & sign-up**: passwords stored only as salted PBKDF2 hashes
 - 🔍 **Discovery test**: 7-question interest quiz + **22 hands-on mini tasks** across **11 domains**
   (Quick mode: 1 task per domain, Full mode: 2 per domain; answer options are shuffled)
@@ -28,6 +30,21 @@ and keeps them going with streaks and badges. Built for **all streams**, not onl
 
 **Domains:** SDE · AI/ML · Data Analytics · Cloud & DevOps · Cybersecurity · Mobile Apps ·
 UI/UX Design · Software Testing · Business/Product Analyst · Digital Marketing · Finance & Accounting
+
+## 📈 Career Outlook (data sources)
+The **Career Outlook** page compares paths on pay, long-term growth, AI/automation risk and future skills.
+Every figure lives in `data/career_insights.json` with its source:
+
+| What | Source |
+|---|---|
+| Median pay (May 2025) and job growth 2025-35, US | [US Bureau of Labor Statistics, Occupational Outlook Handbook](https://www.bls.gov/ooh/) |
+| AI applicability score per job, plus which work activities AI helps with most and least | [Microsoft Research, *Working with AI* (Tomlinson et al.)](https://arxiv.org/abs/2507.07935), dataset [CC BY 4.0](https://github.com/microsoft/working-with-ai) |
+| Fastest-growing roles and skills, 2025-2030 | [World Economic Forum, Future of Jobs Report 2025](https://www.weforum.org/publications/the-future-of-jobs-report-2025/) |
+| Current salaries in India | Live Google Search through Gemini when you click the button; the source pages are listed with the result |
+
+Notes: BLS figures are for the US and are shown in dollars, never converted to rupees. Some paths use the
+closest official occupation (e.g. Cloud → Computer Network Architects); the app says so. A high AI score means
+AI overlaps with the job's tasks, not that the job will vanish.
 
 ## How matching works
 `score = 40% interest quiz + 30% tasks correct + 30% enjoyment` — see `src/scoring.py`.

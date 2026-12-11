@@ -239,3 +239,100 @@ def review_resume_stream(api_key, model, domain_name, resume_text):
 
 def review_resume(api_key, model, domain_name, resume_text):
     return "".join(review_resume_stream(api_key, model, domain_name, resume_text))
+
+
+# ---------------- 4. career outlook ----------------
+OUTLOOK_SYSTEM = (
+    "You are PathFinder's career analyst for Indian college students. You are given verified figures with "
+    "their sources. Use ONLY those figures; never invent salaries, percentages or statistics. US figures are "
+    "US figures: do not convert them to rupees or present them as Indian pay. If something is not in the data, "
+    "say it is not known. Explain simply and honestly, without hype or fear."
+)
+
+
+def _fmt_domain_facts(name, f):
+    lines = [f"## {name} (closest official occupation: {f['occupation']})",
+             f"- US median pay, May 2025 (BLS): ${f['us_median_pay']:,}",
+             f"- US job growth projected 2025-35 (BLS): {f['growth_pct']}% ({f['jobs_2025']:,} jobs in 2025)",
+             f"- AI applicability score (Microsoft Research): {f['ai_score']} "
+             f"(higher than {f['ai_percentile']}% of ~780 occupations)",
+             f"- Tasks AI already helps with most: {'; '.join(f['ai_strong'])}",
+             f"- Tasks where AI helps least (human edge): {'; '.join(f['human_edge'])}",
+             f"- WEF Future of Jobs 2025 skills to grow for this path: {', '.join(f['future_skills'])}"]
+    if f.get("wef_note"):
+        lines.append(f"- WEF 2025 role trend: {f['wef_note']}")
+    if f.get("proxy_note"):
+        lines.append(f"- Note: {f['proxy_note']}")
+    return "\n".join(lines)
+
+
+def outlook_analysis_stream(api_key, model, facts, student, caveat):
+    """facts: list of (domain name, insight dict). student: short text about the student."""
+    data = "\n\n".join(_fmt_domain_facts(n, f) for n, f in facts)
+    prompt = (f"Student: {student}\n\nVerified data:\n{data}\n\nCaveat from the researchers: {caveat}\n\n"
+              "Write a career outlook in markdown with these sections:\n"
+              "### 📈 Long-term growth\n### 🤖 AI and automation: what changes, what stays human\n"
+              "### 🧠 Skills to build now to stay in demand\n"
+              + ("### ⚖️ Head to head\n(compare the paths directly)\n" if len(facts) > 1 else "")
+              + "### 🧭 My advice for you\n(2-3 concrete steps for an Indian student, tied to their profile)\n"
+              "Keep it under 350 words.")
+    return stream(api_key, model, OUTLOOK_SYSTEM, [{"role": "user", "content": prompt}],
+                  temperature=0.4, max_tokens=1400)
+
+
+def india_salary_search(api_key, model, roles):
+    """Searches the web (Google Search grounding) for current fresher and mid-level pay in India.
+    Returns (markdown answer, [(title, url), ...]). Figures come only from pages Google finds."""
+    prompt = ("Search the web for current annual salaries in India (INR, lakhs per annum) for these roles: "
+              + "; ".join(roles) + ". For each role give fresher (0-2 years) and mid-level (4-6 years) pay. "
+              "Reply ONLY with a markdown table: | Role | Fresher (LPA) | Mid-level (LPA) | Source |. "
+              "Use only figures stated on the pages you found and name the site in Source. "
+              "If you can't find a figure, write 'not found'. Do not estimate or average figures yourself. "
+              "Below the table add one line saying which year the data is from, if the pages say.")
+    return _grounded(api_key, model, prompt, max_tokens=1200)
+
+
+def _grounded(api_key, model, prompt, max_tokens=1200):
+    """Asks Gemini with Google Search turned on. Returns (answer, [(page title, url), ...])."""
+    from google.genai import types
+    client = _client(api_key)
+    config = types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())],
+                                         temperature=0.1, max_output_tokens=max_tokens)
+    first = _detected_model or model
+    names = [first] + [m for m in usable_models(client) if m != first][:2]
+    last_err = None
+    for name in names:
+        for attempt in range(2):
+            try:
+                resp = client.models.generate_content(model=name, contents=prompt, config=config)
+            except Exception as err:
+                last_err = err
+                if _is_busy(err) and attempt == 0:
+                    time.sleep(1.0)
+                    continue
+                if _is_busy(err) or _is_not_found(err):
+                    break
+                raise
+            sources, seen = [], set()
+            for cand in resp.candidates or []:
+                meta = getattr(cand, "grounding_metadata", None)
+                for chunk in (getattr(meta, "grounding_chunks", None) or []):
+                    web = getattr(chunk, "web", None)
+                    if web and web.uri and web.uri not in seen:
+                        seen.add(web.uri)
+                        sources.append((web.title or web.uri, web.uri))
+            return (resp.text or "").strip(), sources
+    raise AIBusyError("All models busy") from last_err
+
+
+# ---------------- 5. learning resources ----------------
+def find_tutorials(api_key, model, domain_name, topic, language="English"):
+    """Searches the web for current free tutorials (YouTube first) for one roadmap step."""
+    prompt = (f"Find the best FREE learning resources for a beginner college student in India learning "
+              f"'{topic}' for a career in {domain_name}. Prefer {language}-language content. "
+              "Search the web. Recommend 3 YouTube tutorials or playlists and 2 free courses or official docs "
+              "that you actually found in the search results. Do not invent titles, channels or URLs. "
+              "Reply in markdown:\n### ▶️ YouTube\n- **Title**, channel: one line on why it's good\n"
+              "### 📘 Free courses and docs\n- **Title**, provider: one line on why\n"
+              "Keep it under 180 words.")
+    return _grounded(api_key, model, prompt, max_tokens=900)
