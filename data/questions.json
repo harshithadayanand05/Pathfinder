@@ -1,0 +1,119 @@
+{
+  "interest_questions": [
+    {
+      "question": "On a free Sunday, which of these sounds most fun?",
+      "options": [
+        {"text": "Building a small app or game", "domains": {"sde": 2}},
+        {"text": "Finding interesting facts in cricket or movie stats", "domains": {"data": 2}},
+        {"text": "Setting up a home server or fixing the Wi-Fi", "domains": {"cloud": 2}},
+        {"text": "Watching videos about how hackers break into systems", "domains": {"security": 2}},
+        {"text": "Designing posters or editing Instagram posts", "domains": {"design": 2, "marketing": 1}}
+      ]
+    },
+    {
+      "question": "Which school subject did you enjoy most?",
+      "options": [
+        {"text": "Maths and statistics", "domains": {"data": 2, "sde": 1}},
+        {"text": "Computer science / logic puzzles", "domains": {"sde": 2, "security": 1}},
+        {"text": "Physics / how machines work", "domains": {"cloud": 2}},
+        {"text": "Art / drawing", "domains": {"design": 2}},
+        {"text": "English / languages / business studies", "domains": {"marketing": 2}}
+      ]
+    },
+    {
+      "question": "When something breaks, what do you usually do?",
+      "options": [
+        {"text": "Open it up and find exactly why it broke", "domains": {"security": 2, "cloud": 1}},
+        {"text": "Rebuild it in a better way", "domains": {"sde": 2}},
+        {"text": "Check what's different compared to when it worked", "domains": {"data": 2}},
+        {"text": "Think about how to make it less confusing for others", "domains": {"design": 2}},
+        {"text": "Ask around and explain the problem to people", "domains": {"marketing": 2}}
+      ]
+    },
+    {
+      "question": "Which job title sounds coolest to you?",
+      "options": [
+        {"text": "Software Engineer at a product company", "domains": {"sde": 2}},
+        {"text": "AI / Data Scientist", "domains": {"data": 2}},
+        {"text": "Cloud Architect", "domains": {"cloud": 2}},
+        {"text": "Ethical Hacker", "domains": {"security": 2}},
+        {"text": "Product Designer", "domains": {"design": 2}},
+        {"text": "Brand / Growth Manager", "domains": {"marketing": 2}}
+      ]
+    },
+    {
+      "question": "How do you prefer to work?",
+      "options": [
+        {"text": "Alone, deeply focused on a hard problem", "domains": {"sde": 1, "security": 1, "data": 1}},
+        {"text": "Keeping many systems running smoothly", "domains": {"cloud": 2}},
+        {"text": "Talking to people and understanding their needs", "domains": {"design": 1, "marketing": 2}},
+        {"text": "Mix of creative and technical work", "domains": {"design": 2, "sde": 1}}
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "domain": "sde",
+      "title": "Fix the bug",
+      "prompt": "This code should print the sum of the list, but it prints the wrong answer. What is the fix?\n\n```python\nnums = [4, 5, 6]\ntotal = 0\nfor n in nums:\n    total = n\nprint(total)\n```",
+      "options": ["Change `total = n` to `total = total + n`", "Change `total = 0` to `total = 1`", "Change `print(total)` to `print(nums)`", "Nothing is wrong"],
+      "answer": 0,
+      "explain": "Each loop replaced total instead of adding to it. `total = total + n` (or `total += n`) gives 15."
+    },
+    {
+      "domain": "data",
+      "title": "Spot the pattern",
+      "prompt": "A shop's ice-cream sales:\n\n| Month | Avg temp (°C) | Sales |\n|---|---|---|\n| Jan | 22 | 120 |\n| Mar | 30 | 310 |\n| May | 38 | 540 |\n| Jul | 29 | 290 |\n\nWhat is the most likely conclusion?",
+      "options": ["Sales go up when it's hotter", "Sales are random", "Sales go down every month", "July is the best month"],
+      "answer": 0,
+      "explain": "Higher temperature lines up with higher sales — a positive correlation."
+    },
+    {
+      "domain": "cloud",
+      "title": "Deploy in the right order",
+      "prompt": "You want to put your website online. Which order makes sense?\n\nA. Point your domain name to the server\nB. Rent a cloud server\nC. Upload your code and start the app",
+      "options": ["B → C → A", "A → B → C", "C → A → B", "A → C → B"],
+      "answer": 0,
+      "explain": "First get a server, then run your app on it, then point the domain to it."
+    },
+    {
+      "domain": "security",
+      "title": "Spot the phishing email",
+      "prompt": "Which email is most likely a scam?",
+      "options": [
+        "From: support@sbi-secure-verify.co — \"Your account is blocked! Click here within 1 hour to verify your PIN.\"",
+        "From: your college — \"Exam timetable for next week is attached.\"",
+        "From: GitHub — \"A new sign-in to your account from Chrome on Windows.\"",
+        "From: a friend — \"Notes from today's class.\""
+      ],
+      "answer": 0,
+      "explain": "Fake-looking domain, panic deadline and asking for your PIN are classic phishing signs."
+    },
+    {
+      "domain": "design",
+      "title": "Pick the better screen",
+      "prompt": "A login screen for older users. Which design choice is better?",
+      "options": [
+        "Large text, one big 'Login' button, high contrast colors",
+        "Small grey text on a white background to look minimal",
+        "Five different colored buttons on one screen",
+        "Hide the password field until the user scrolls"
+      ],
+      "answer": 0,
+      "explain": "Readability and one clear action matter most for older users."
+    },
+    {
+      "domain": "marketing",
+      "title": "Choose the best post",
+      "prompt": "You're promoting a college tech fest to students. Which Instagram caption will likely work best?",
+      "options": [
+        "\"48-hour hackathon, ₹50,000 prizes, free food 🍕 — register by Friday! Link in bio.\"",
+        "\"Our institution is organising an event. Kindly participate.\"",
+        "\"Event.\"",
+        "\"Please see the attached PDF for all 12 pages of rules.\""
+      ],
+      "answer": 0,
+      "explain": "It gives clear benefits, urgency and a simple call to action."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "sde": {
+    "name": "Software Development (SDE)",
+    "icon": "💻",
+    "about": "Build apps, websites and systems that people use every day. You write code, fix bugs and design how software works.",
+    "day_in_life": "Morning stand-up with the team, then writing and testing code for a new feature, reviewing a teammate's code, and fixing a bug reported by users.",
+    "roadmap": [
+      {"step": "Learn one language well (Python or Java)", "resource": "https://cs50.harvard.edu/python/"},
+      {"step": "Data Structures and Algorithms basics", "resource": "https://www.geeksforgeeks.org/dsa/dsa-tutorial-learn-data-structures-and-algorithms/"},
+      {"step": "Git and GitHub", "resource": "https://docs.github.com/en/get-started"},
+      {"step": "Web basics: HTML, CSS, JavaScript", "resource": "https://developer.mozilla.org/en-US/docs/Learn"},
+      {"step": "Backend with a framework (Flask, FastAPI or Spring Boot) and a database (SQL)", "resource": "https://roadmap.sh/backend"},
+      {"step": "Build and deploy 2 full projects", "resource": "https://roadmap.sh/projects"},
+      {"step": "Practice interview problems (LeetCode)", "resource": "https://leetcode.com/problemset/"}
+    ]
+  },
+  "data": {
+    "name": "Data Science & AI",
+    "icon": "📊",
+    "about": "Find patterns in data, build machine learning models and help companies make decisions using numbers.",
+    "day_in_life": "Cleaning a messy dataset, exploring it with charts, training a model to predict something, and presenting the results to the team.",
+    "roadmap": [
+      {"step": "Python basics", "resource": "https://cs50.harvard.edu/python/"},
+      {"step": "NumPy and pandas for data handling", "resource": "https://www.kaggle.com/learn/pandas"},
+      {"step": "Statistics and probability basics", "resource": "https://www.khanacademy.org/math/statistics-probability"},
+      {"step": "SQL for data", "resource": "https://www.kaggle.com/learn/intro-to-sql"},
+      {"step": "Data visualization", "resource": "https://www.kaggle.com/learn/data-visualization"},
+      {"step": "Machine learning with scikit-learn", "resource": "https://www.kaggle.com/learn/intro-to-machine-learning"},
+      {"step": "Do 2 Kaggle projects and publish them on GitHub", "resource": "https://www.kaggle.com/competitions"}
+    ]
+  },
+  "cloud": {
+    "name": "Cloud & DevOps",
+    "icon": "☁️",
+    "about": "Keep apps running on servers in the cloud, automate deployments and make systems fast and reliable.",
+    "day_in_life": "Setting up servers on AWS, writing scripts to deploy code automatically, monitoring dashboards and fixing an outage.",
+    "roadmap": [
+      {"step": "Linux command line basics", "resource": "https://linuxjourney.com/"},
+      {"step": "Networking basics (IP, DNS, HTTP)", "resource": "https://roadmap.sh/devops"},
+      {"step": "One scripting language (Python or Bash)", "resource": "https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/"},
+      {"step": "Docker containers", "resource": "https://docs.docker.com/get-started/"},
+      {"step": "One cloud platform (AWS, Azure or GCP)", "resource": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/"},
+      {"step": "CI/CD with GitHub Actions", "resource": "https://docs.github.com/en/actions"},
+      {"step": "Kubernetes basics", "resource": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"}
+    ]
+  },
+  "security": {
+    "name": "Cybersecurity",
+    "icon": "🔐",
+    "about": "Protect systems and data from hackers. Find weaknesses before attackers do and respond when attacks happen.",
+    "day_in_life": "Checking security alerts, testing an app for weaknesses, investigating a suspicious login and writing a report on how to fix it.",
+    "roadmap": [
+      {"step": "Networking fundamentals", "resource": "https://roadmap.sh/cyber-security"},
+      {"step": "Linux basics", "resource": "https://linuxjourney.com/"},
+      {"step": "Security basics: CIA triad, common attacks", "resource": "https://owasp.org/www-project-top-ten/"},
+      {"step": "Hands-on practice labs", "resource": "https://tryhackme.com/"},
+      {"step": "Web app security testing", "resource": "https://portswigger.net/web-security"},
+      {"step": "Capture The Flag (CTF) challenges", "resource": "https://picoctf.org/"},
+      {"step": "Beginner certification (e.g. CompTIA Security+)", "resource": "https://www.comptia.org/certifications/security"}
+    ]
+  },
+  "design": {
+    "name": "UI/UX Design",
+    "icon": "🎨",
+    "about": "Design how apps and websites look and feel so they are easy and enjoyable to use.",
+    "day_in_life": "Talking to users about their problems, sketching screens, building a prototype in Figma and testing it with real people.",
+    "roadmap": [
+      {"step": "Design basics: color, typography, layout", "resource": "https://www.canva.com/learn/design-elements-principles/"},
+      {"step": "Learn Figma", "resource": "https://help.figma.com/hc/en-us/categories/360002051613"},
+      {"step": "UX research and user personas", "resource": "https://www.nngroup.com/articles/"},
+      {"step": "Wireframes and prototypes", "resource": "https://help.figma.com/hc/en-us/articles/360040314193"},
+      {"step": "Redesign 3 real apps as practice", "resource": "https://www.figma.com/community"},
+      {"step": "Build a portfolio (Behance or Dribbble)", "resource": "https://www.behance.net/"}
+    ]
+  },
+  "marketing": {
+    "name": "Digital Marketing (non-engineering)",
+    "icon": "📣",
+    "about": "Help brands reach people online through social media, content, ads and search engines.",
+    "day_in_life": "Planning social media posts, checking which ads performed best, writing content and improving a website's Google ranking.",
+    "roadmap": [
+      {"step": "Digital marketing fundamentals", "resource": "https://skillshop.withgoogle.com/"},
+      {"step": "Social media marketing", "resource": "https://www.facebook.com/business/learn"},
+      {"step": "SEO basics", "resource": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"},
+      {"step": "Content writing", "resource": "https://academy.hubspot.com/courses/content-marketing"},
+      {"step": "Google Analytics", "resource": "https://skillshop.withgoogle.com/"},
+      {"step": "Run a real page or blog for 2 months and track results", "resource": "https://academy.hubspot.com/"}
+    ]
+  }
+}
