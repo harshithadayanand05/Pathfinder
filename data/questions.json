@@ -3,117 +3,216 @@
     {
       "question": "On a free Sunday, which of these sounds most fun?",
       "options": [
-        {"text": "Building a small app or game", "domains": {"sde": 2}},
-        {"text": "Finding interesting facts in cricket or movie stats", "domains": {"data": 2}},
+        {"text": "Building a small app or game", "domains": {"sde": 2, "mobile": 2}},
+        {"text": "Finding interesting facts in cricket or movie stats", "domains": {"data": 2, "aiml": 1}},
         {"text": "Setting up a home server or fixing the Wi-Fi", "domains": {"cloud": 2}},
         {"text": "Watching videos about how hackers break into systems", "domains": {"security": 2}},
-        {"text": "Designing posters or editing Instagram posts", "domains": {"design": 2, "marketing": 1}}
+        {"text": "Designing posters or editing Instagram reels", "domains": {"design": 2, "marketing": 1}},
+        {"text": "Tracking stocks or planning my monthly budget", "domains": {"finance": 2, "business": 1}}
       ]
     },
     {
-      "question": "Which school subject did you enjoy most?",
+      "question": "Which subject did you enjoy most in school or college?",
       "options": [
-        {"text": "Maths and statistics", "domains": {"data": 2, "sde": 1}},
-        {"text": "Computer science / logic puzzles", "domains": {"sde": 2, "security": 1}},
-        {"text": "Physics / how machines work", "domains": {"cloud": 2}},
+        {"text": "Maths and statistics", "domains": {"aiml": 2, "data": 2, "finance": 1}},
+        {"text": "Computer science / logic puzzles", "domains": {"sde": 2, "security": 1, "testing": 1}},
+        {"text": "Physics / how machines and networks work", "domains": {"cloud": 2, "mobile": 1}},
         {"text": "Art / drawing", "domains": {"design": 2}},
-        {"text": "English / languages / business studies", "domains": {"marketing": 2}}
+        {"text": "English / languages", "domains": {"marketing": 2, "business": 1}},
+        {"text": "Commerce / economics / accounts", "domains": {"finance": 2, "business": 2}}
       ]
     },
     {
       "question": "When something breaks, what do you usually do?",
       "options": [
-        {"text": "Open it up and find exactly why it broke", "domains": {"security": 2, "cloud": 1}},
-        {"text": "Rebuild it in a better way", "domains": {"sde": 2}},
-        {"text": "Check what's different compared to when it worked", "domains": {"data": 2}},
-        {"text": "Think about how to make it less confusing for others", "domains": {"design": 2}},
-        {"text": "Ask around and explain the problem to people", "domains": {"marketing": 2}}
+        {"text": "Find exactly why it broke, step by step", "domains": {"testing": 2, "security": 1, "cloud": 1}},
+        {"text": "Rebuild it in a better way", "domains": {"sde": 2, "mobile": 1}},
+        {"text": "Compare what changed since it last worked", "domains": {"data": 2, "aiml": 1}},
+        {"text": "Think how to make it less confusing for people", "domains": {"design": 2, "business": 1}},
+        {"text": "Explain the problem to others and get them together to fix it", "domains": {"business": 2, "marketing": 1}}
       ]
     },
     {
       "question": "Which job title sounds coolest to you?",
       "options": [
         {"text": "Software Engineer at a product company", "domains": {"sde": 2}},
-        {"text": "AI / Data Scientist", "domains": {"data": 2}},
+        {"text": "AI Engineer", "domains": {"aiml": 2}},
+        {"text": "Data Analyst", "domains": {"data": 2}},
         {"text": "Cloud Architect", "domains": {"cloud": 2}},
         {"text": "Ethical Hacker", "domains": {"security": 2}},
+        {"text": "Android / iOS Developer", "domains": {"mobile": 2}},
         {"text": "Product Designer", "domains": {"design": 2}},
-        {"text": "Brand / Growth Manager", "domains": {"marketing": 2}}
+        {"text": "QA Automation Engineer", "domains": {"testing": 2}},
+        {"text": "Product Manager", "domains": {"business": 2}},
+        {"text": "Brand / Growth Manager", "domains": {"marketing": 2}},
+        {"text": "Investment Analyst", "domains": {"finance": 2}}
       ]
     },
     {
       "question": "How do you prefer to work?",
       "options": [
-        {"text": "Alone, deeply focused on a hard problem", "domains": {"sde": 1, "security": 1, "data": 1}},
-        {"text": "Keeping many systems running smoothly", "domains": {"cloud": 2}},
-        {"text": "Talking to people and understanding their needs", "domains": {"design": 1, "marketing": 2}},
-        {"text": "Mix of creative and technical work", "domains": {"design": 2, "sde": 1}}
+        {"text": "Alone, deeply focused on a hard problem", "domains": {"sde": 1, "security": 1, "aiml": 1}},
+        {"text": "Keeping many systems running smoothly", "domains": {"cloud": 2, "testing": 1}},
+        {"text": "Talking to people and understanding their needs", "domains": {"business": 2, "marketing": 1, "design": 1}},
+        {"text": "Mix of creative and technical work", "domains": {"design": 1, "mobile": 2}},
+        {"text": "Working with numbers and spreadsheets", "domains": {"finance": 2, "data": 1}}
+      ]
+    },
+    {
+      "question": "Which of these would you be proudest of?",
+      "options": [
+        {"text": "An app with 10,000 downloads", "domains": {"mobile": 2, "sde": 1}},
+        {"text": "A model that predicts something accurately", "domains": {"aiml": 2, "data": 1}},
+        {"text": "Stopping a hacker attack", "domains": {"security": 2}},
+        {"text": "A website that never goes down", "domains": {"cloud": 2, "testing": 1}},
+        {"text": "A design people call 'so easy to use'", "domains": {"design": 2}},
+        {"text": "A campaign that went viral", "domains": {"marketing": 2}},
+        {"text": "A product decision that doubled users", "domains": {"business": 2}},
+        {"text": "Growing savings or a portfolio smartly", "domains": {"finance": 2}}
+      ]
+    },
+    {
+      "question": "How do you feel about coding?",
+      "options": [
+        {"text": "I love it, I want to code all day", "domains": {"sde": 2, "mobile": 1, "aiml": 1}},
+        {"text": "I like it as a tool to get things done", "domains": {"data": 1, "cloud": 1, "testing": 1, "security": 1}},
+        {"text": "A little is fine, but not all day", "domains": {"business": 1, "design": 1, "data": 1}},
+        {"text": "I'd rather not code", "domains": {"marketing": 2, "finance": 2, "design": 1}}
       ]
     }
   ],
   "tasks": [
     {
-      "domain": "sde",
-      "title": "Fix the bug",
-      "prompt": "This code should print the sum of the list, but it prints the wrong answer. What is the fix?\n\n```python\nnums = [4, 5, 6]\ntotal = 0\nfor n in nums:\n    total = n\nprint(total)\n```",
+      "domain": "sde", "title": "Fix the bug",
+      "prompt": "This code should print the sum of the list, but prints the wrong answer. What's the fix?\n\n```python\nnums = [4, 5, 6]\ntotal = 0\nfor n in nums:\n    total = n\nprint(total)\n```",
       "options": ["Change `total = n` to `total = total + n`", "Change `total = 0` to `total = 1`", "Change `print(total)` to `print(nums)`", "Nothing is wrong"],
-      "answer": 0,
-      "explain": "Each loop replaced total instead of adding to it. `total = total + n` (or `total += n`) gives 15."
+      "answer": 0, "explain": "Each loop replaced total instead of adding to it. `total += n` gives 15."
     },
     {
-      "domain": "data",
-      "title": "Spot the pattern",
-      "prompt": "A shop's ice-cream sales:\n\n| Month | Avg temp (°C) | Sales |\n|---|---|---|\n| Jan | 22 | 120 |\n| Mar | 30 | 310 |\n| May | 38 | 540 |\n| Jul | 29 | 290 |\n\nWhat is the most likely conclusion?",
+      "domain": "sde", "title": "Pick the faster way",
+      "prompt": "You need to check many times whether a roll number exists among 1,00,000 students. Which is fastest?",
+      "options": ["Store roll numbers in a set and use `in`", "Store them in a list and loop through every time", "Sort the list every time before searching", "Write them in a text file and read it each time"],
+      "answer": 0, "explain": "A set looks up items in roughly constant time; a list has to scan item by item."
+    },
+    {
+      "domain": "aiml", "title": "Train or test?",
+      "prompt": "Your model gets 99% accuracy on the data it was trained on, but only 55% on new data. What is happening?",
+      "options": ["Overfitting: it memorised the training data", "The model is perfect", "The new data is always wrong", "Underfitting: the model is too simple"],
+      "answer": 0, "explain": "Great on training data but poor on new data is the classic sign of overfitting."
+    },
+    {
+      "domain": "aiml", "title": "Choose the right problem type",
+      "prompt": "You want to predict whether an email is spam or not spam. What type of ML problem is this?",
+      "options": ["Classification", "Regression", "Clustering", "Sorting"],
+      "answer": 0, "explain": "Predicting one of a fixed set of labels (spam / not spam) is classification."
+    },
+    {
+      "domain": "data", "title": "Spot the pattern",
+      "prompt": "Ice-cream sales:\n\n| Month | Avg temp (°C) | Sales |\n|---|---|---|\n| Jan | 22 | 120 |\n| Mar | 30 | 310 |\n| May | 38 | 540 |\n| Jul | 29 | 290 |\n\nWhat's the most likely conclusion?",
       "options": ["Sales go up when it's hotter", "Sales are random", "Sales go down every month", "July is the best month"],
-      "answer": 0,
-      "explain": "Higher temperature lines up with higher sales — a positive correlation."
+      "answer": 0, "explain": "Higher temperature lines up with higher sales: a positive correlation."
     },
     {
-      "domain": "cloud",
-      "title": "Deploy in the right order",
+      "domain": "data", "title": "Pick the right chart",
+      "prompt": "You want to show how a shop's monthly sales changed over 12 months. Which chart is best?",
+      "options": ["Line chart", "Pie chart", "Scatter of random points", "A single number"],
+      "answer": 0, "explain": "Line charts show change over time most clearly."
+    },
+    {
+      "domain": "cloud", "title": "Deploy in the right order",
       "prompt": "You want to put your website online. Which order makes sense?\n\nA. Point your domain name to the server\nB. Rent a cloud server\nC. Upload your code and start the app",
       "options": ["B → C → A", "A → B → C", "C → A → B", "A → C → B"],
-      "answer": 0,
-      "explain": "First get a server, then run your app on it, then point the domain to it."
+      "answer": 0, "explain": "Get a server, run your app on it, then point the domain to it."
     },
     {
-      "domain": "security",
-      "title": "Spot the phishing email",
+      "domain": "cloud", "title": "Handle the traffic",
+      "prompt": "Your college results website crashes every time results are announced because too many students visit at once. Best fix?",
+      "options": ["Run more servers behind a load balancer during peak time", "Ask students to visit slowly", "Delete old results", "Turn the website off on result day"],
+      "answer": 0, "explain": "Scaling out with a load balancer spreads the traffic across servers."
+    },
+    {
+      "domain": "security", "title": "Spot the phishing email",
       "prompt": "Which email is most likely a scam?",
-      "options": [
-        "From: support@sbi-secure-verify.co — \"Your account is blocked! Click here within 1 hour to verify your PIN.\"",
-        "From: your college — \"Exam timetable for next week is attached.\"",
-        "From: GitHub — \"A new sign-in to your account from Chrome on Windows.\"",
-        "From: a friend — \"Notes from today's class.\""
-      ],
-      "answer": 0,
-      "explain": "Fake-looking domain, panic deadline and asking for your PIN are classic phishing signs."
+      "options": ["From support@sbi-secure-verify.co: \"Your account is blocked! Click within 1 hour to verify your PIN.\"", "From your college: \"Exam timetable for next week is attached.\"", "From GitHub: \"A new sign-in to your account from Chrome on Windows.\"", "From a friend: \"Notes from today's class.\""],
+      "answer": 0, "explain": "Fake-looking domain, panic deadline and asking for your PIN are classic phishing signs."
     },
     {
-      "domain": "design",
-      "title": "Pick the better screen",
+      "domain": "security", "title": "Strongest password",
+      "prompt": "Which password is the strongest?",
+      "options": ["Mango!River$Laptop92", "password123", "Harshitha2005", "12345678"],
+      "answer": 0, "explain": "Long, random words with symbols and numbers, and nothing personal, are hardest to guess."
+    },
+    {
+      "domain": "mobile", "title": "Save the battery",
+      "prompt": "Your app checks the user's GPS location every second, even when the app is closed. Users complain about battery drain. Best fix?",
+      "options": ["Only get location when needed, and less often", "Ask users to charge their phone more", "Make the app icon smaller", "Check location every half second instead"],
+      "answer": 0, "explain": "Requesting location less often, and only when needed, saves battery."
+    },
+    {
+      "domain": "mobile", "title": "Small screens",
+      "prompt": "Your app's buttons look perfect on a big phone, but overlap on small phones. What should you do?",
+      "options": ["Use flexible layouts that adapt to screen size", "Support only big phones", "Make all buttons tiny", "Remove all buttons"],
+      "answer": 0, "explain": "Responsive, flexible layouts adjust to different screen sizes."
+    },
+    {
+      "domain": "design", "title": "Pick the better screen",
       "prompt": "A login screen for older users. Which design choice is better?",
-      "options": [
-        "Large text, one big 'Login' button, high contrast colors",
-        "Small grey text on a white background to look minimal",
-        "Five different colored buttons on one screen",
-        "Hide the password field until the user scrolls"
-      ],
-      "answer": 0,
-      "explain": "Readability and one clear action matter most for older users."
+      "options": ["Large text, one big 'Login' button, high contrast colors", "Small grey text on white to look minimal", "Five different colored buttons on one screen", "Hide the password field until the user scrolls"],
+      "answer": 0, "explain": "Readability and one clear action matter most for older users."
     },
     {
-      "domain": "marketing",
-      "title": "Choose the best post",
+      "domain": "design", "title": "Fix the checkout",
+      "prompt": "Many users leave a shopping app at the checkout page. It has 4 pages of forms. What's the best design change?",
+      "options": ["Reduce it to one short page with only necessary fields", "Add more pages with extra questions", "Make the 'Pay' button the same color as the background", "Add a 30-second video before checkout"],
+      "answer": 0, "explain": "Fewer steps and fields reduce friction, so more users finish."
+    },
+    {
+      "domain": "testing", "title": "Find the missing test",
+      "prompt": "A form accepts age. You tested age = 25. Which extra test is MOST important?",
+      "options": ["Age = -5 and age = 'abc'", "Age = 26", "Age = 25 again", "Age = 24"],
+      "answer": 0, "explain": "Good testers check invalid and edge inputs, not just more normal values."
+    },
+    {
+      "domain": "testing", "title": "Write a good bug report",
+      "prompt": "Which bug report is most useful to a developer?",
+      "options": ["\"On Android 14, tapping 'Pay' twice charges the card twice. Steps: 1) add item 2) tap Pay quickly twice.\"", "\"App is broken.\"", "\"Payment doesn't work sometimes, please fix.\"", "\"I don't like the app.\""],
+      "answer": 0, "explain": "A good report gives device, exact steps and expected vs actual result."
+    },
+    {
+      "domain": "business", "title": "What to build first?",
+      "prompt": "A food delivery app has limited time. Users mostly complain that orders arrive late. What should the team build first?",
+      "options": ["Better delivery tracking and faster rider assignment", "A dark mode theme", "A new logo", "A games section in the app"],
+      "answer": 0, "explain": "Prioritise the biggest user problem first: late deliveries."
+    },
+    {
+      "domain": "business", "title": "Read the numbers",
+      "prompt": "1,000 people opened the app, 400 added an item to cart, 40 paid. Where is the biggest drop?",
+      "options": ["Between adding to cart and paying", "Between opening and adding to cart", "There is no drop", "Before opening the app"],
+      "answer": 0, "explain": "400 → 40 is a 90% drop, much bigger than 1,000 → 400 (60%)."
+    },
+    {
+      "domain": "marketing", "title": "Choose the best post",
       "prompt": "You're promoting a college tech fest to students. Which Instagram caption will likely work best?",
-      "options": [
-        "\"48-hour hackathon, ₹50,000 prizes, free food 🍕 — register by Friday! Link in bio.\"",
-        "\"Our institution is organising an event. Kindly participate.\"",
-        "\"Event.\"",
-        "\"Please see the attached PDF for all 12 pages of rules.\""
-      ],
-      "answer": 0,
-      "explain": "It gives clear benefits, urgency and a simple call to action."
+      "options": ["\"48-hour hackathon, ₹50,000 prizes, free food 🍕 Register by Friday! Link in bio.\"", "\"Our institution is organising an event. Kindly participate.\"", "\"Event.\"", "\"Please see the attached PDF for all 12 pages of rules.\""],
+      "answer": 0, "explain": "Clear benefits, urgency and a simple call to action."
+    },
+    {
+      "domain": "marketing", "title": "Which ad worked?",
+      "prompt": "Ad A: 10,000 views, 50 sign-ups. Ad B: 2,000 views, 60 sign-ups. Which ad converted better?",
+      "options": ["Ad B (3% vs 0.5%)", "Ad A, because it had more views", "Both are equal", "Can't tell anything"],
+      "answer": 0, "explain": "Conversion = sign-ups ÷ views. B converts 3%, A only 0.5%."
+    },
+    {
+      "domain": "finance", "title": "Simple interest",
+      "prompt": "You invest ₹10,000 at 10% simple interest per year. How much interest do you earn in 2 years?",
+      "options": ["₹2,000", "₹1,000", "₹10,000", "₹200"],
+      "answer": 0, "explain": "10% of ₹10,000 = ₹1,000 per year × 2 years = ₹2,000."
+    },
+    {
+      "domain": "finance", "title": "Profit or loss?",
+      "prompt": "A shop earned ₹5,00,000 in sales. It spent ₹3,20,000 on stock, ₹80,000 on rent and ₹60,000 on salaries. What's the profit?",
+      "options": ["₹40,000", "₹1,80,000", "₹5,00,000", "Loss of ₹40,000"],
+      "answer": 0, "explain": "5,00,000 − (3,20,000 + 80,000 + 60,000) = ₹40,000 profit."
     }
   ]
 }
