@@ -4,6 +4,8 @@ Run with:  streamlit run app.py
 """
 import html
 import random
+import hashlib
+import time
 from datetime import date, timedelta
 
 import pandas as pd
@@ -67,6 +69,30 @@ def ai_or_warning():
             "```toml\nGEMINI_API_KEY = \"paste-your-key-here\"\nGEMINI_MODEL = \"gemini-3.8-flash\"\n```\n"
             "3. Restart the app. (On Streamlit Cloud: app **Settings → Secrets**.)")
     return key, model
+
+
+def show_stream(pieces, waiting="Thinking..."):
+    """Shows an AI answer word by word as it arrives. Returns the full text, or None on error."""
+    start = time.time()
+    note = st.empty()
+    note.caption(f"⏳ {waiting}")
+
+    def watched():
+        first = True
+        for piece in pieces:
+            if first:
+                note.empty()
+                first = False
+            yield piece
+
+    try:
+        text = st.write_stream(watched())
+    except Exception as e:
+        note.empty()
+        st.error(chatbot.friendly_error(e))
+        return None
+    note.caption(f"⚡ Answered in {time.time() - start:.1f} s")
+    return text if isinstance(text, str) else "".join(map(str, text))
 
 
 def user_top(user, n=3):
@@ -389,13 +415,10 @@ def ai_mentor(user):
     if question:
         with st.chat_message("user", avatar="🧑‍🎓"):
             st.markdown(question)
-        with st.chat_message("assistant", avatar="🧭"), st.spinner("Thinking..."):
-            try:
-                answer = chatbot.ask(key, model, system, ss.chat, question)
-            except Exception as e:
-                st.error(chatbot.friendly_error(e))
-                return
-            st.markdown(answer)
+        with st.chat_message("assistant", avatar="🧭"):
+            answer = show_stream(chatbot.ask_stream(key, model, system, ss.chat, question))
+        if answer is None:
+            return
         ss.chat += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
         storage.log_activity(user["username"], "chat")
 
@@ -436,15 +459,14 @@ def interview(user):
         st.markdown(f"#### ❓ {iv['question']}")
     answer = st.text_area("Your answer", key="iv_answer", height=160)
     if st.button("✅ Get feedback", disabled=not answer.strip()):
-        with st.spinner("Reviewing your answer..."):
-            try:
-                iv["feedback"] = chatbot.grade_answer(key, model, DOMAINS[iv["domain"] or d_id]["name"],
-                                                      iv["question"], answer)
-            except Exception as e:
-                st.error(chatbot.friendly_error(e))
-                return
+        with st.container(border=True):
+            feedback = show_stream(chatbot.grade_answer_stream(key, model, DOMAINS[iv["domain"] or d_id]["name"],
+                                                               iv["question"], answer), "Reviewing your answer...")
+        if feedback is None:
+            return
+        iv["feedback"] = feedback
         storage.log_activity(user["username"], "interview")
-    if iv["feedback"]:
+    elif iv["feedback"]:
         with st.container(border=True):
             st.markdown(iv["feedback"])
     st.caption(f"Questions practised this session: {len(iv['asked'])}")
@@ -472,15 +494,23 @@ def resume_check(user):
         if len(text.strip()) < 100:
             st.error("Couldn't find enough text in this PDF. If it's a scanned image, export it from Word/Canva as a text PDF.")
             return
-        with st.spinner("Reviewing your resume..."):
-            try:
-                review = chatbot.review_resume(key, model, DOMAINS[d_id]["name"], text)
-            except Exception as e:
-                st.error(chatbot.friendly_error(e))
+        cache_key = hashlib.sha256((d_id + text).encode()).hexdigest()
+        cache = ss.setdefault("resume_cache", {})
+        if cache_key in cache:  # same resume + same domain: show the earlier review instantly
+            ss.last_review = cache[cache_key]
+            st.caption("⚡ Same resume as before, so here's your earlier review.")
+        else:
+            with st.container(border=True):
+                review = show_stream(chatbot.review_resume_stream(key, model, DOMAINS[d_id]["name"], text),
+                                     "Reading your resume...")
+            if review is None:
                 return
-        storage.log_activity(user["username"], "resume")
+            cache[cache_key] = ss.last_review = review
+            storage.log_activity(user["username"], "resume")
+            return
+    if ss.get("last_review"):
         with st.container(border=True):
-            st.markdown(review)
+            st.markdown(ss.last_review)
 
 
 # ======================= Achievements =======================
