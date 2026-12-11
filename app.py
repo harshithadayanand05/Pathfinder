@@ -393,7 +393,7 @@ def ai_mentor(user):
             try:
                 answer = chatbot.ask(key, model, system, ss.chat, question)
             except Exception as e:
-                st.error(f"The AI mentor couldn't answer right now: {e}")
+                st.error(chatbot.friendly_error(e))
                 return
             st.markdown(answer)
         ss.chat += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
@@ -424,7 +424,7 @@ def interview(user):
             try:
                 q = chatbot.interview_question(key, model, DOMAINS[d_id]["name"], level, iv["asked"][-8:])
             except Exception as e:
-                st.error(f"Couldn't get a question: {e}")
+                st.error(chatbot.friendly_error(e))
                 return
         ss.iv = iv = {"asked": iv["asked"] + [q], "question": q, "feedback": None, "domain": d_id}
         ss.pop("iv_answer", None)
@@ -441,7 +441,7 @@ def interview(user):
                 iv["feedback"] = chatbot.grade_answer(key, model, DOMAINS[iv["domain"] or d_id]["name"],
                                                       iv["question"], answer)
             except Exception as e:
-                st.error(f"Couldn't review the answer: {e}")
+                st.error(chatbot.friendly_error(e))
                 return
         storage.log_activity(user["username"], "interview")
     if iv["feedback"]:
@@ -476,7 +476,7 @@ def resume_check(user):
             try:
                 review = chatbot.review_resume(key, model, DOMAINS[d_id]["name"], text)
             except Exception as e:
-                st.error(f"Couldn't review the resume: {e}")
+                st.error(chatbot.friendly_error(e))
                 return
         storage.log_activity(user["username"], "resume")
         with st.container(border=True):

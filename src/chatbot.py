@@ -1,6 +1,7 @@
 """AI features using the Google Gemini API (free key from https://aistudio.google.com/apikey):
 career mentor chat, mock interview practice and resume review."""
 import os
+import time
 
 DEFAULT_MODEL = "gemini-3.8-flash"
 _detected_model = None
@@ -16,8 +17,12 @@ def get_settings(secrets=None):
 
 
 # ---------------- model handling ----------------
-def pick_model(client):
-    """Ask Google which models this key can use, and pick the best 'flash' text model."""
+class AIBusyError(RuntimeError):
+    """Every model we tried was busy or unavailable."""
+
+
+def usable_models(client):
+    """Ask Google which text models this key can use, best 'flash' models first."""
     usable = []
     for m in client.models.list():
         name = (m.name or "").removeprefix("models/")
@@ -27,8 +32,6 @@ def pick_model(client):
         if not name.startswith("gemini") or any(w in name for w in SKIP_WORDS):
             continue
         usable.append(name)
-    if not usable:
-        raise RuntimeError("No Gemini text model is available for this API key.")
 
     def rank(name):
         # prefer: flash (not lite) > flash-lite > others; stable > preview; newest version first
@@ -36,7 +39,14 @@ def pick_model(client):
         unstable = 1 if ("preview" in name or "exp" in name) else 0
         return (tier, unstable, [-ord(c) for c in name])
 
-    return sorted(usable, key=rank)[0]
+    return sorted(usable, key=rank)
+
+
+def pick_model(client):
+    models = usable_models(client)
+    if not models:
+        raise RuntimeError("No Gemini text model is available for this API key.")
+    return models[0]
 
 
 def _is_not_found(err):
@@ -44,9 +54,27 @@ def _is_not_found(err):
     return "NOT_FOUND" in text or "404" in text or "not found" in text.lower()
 
 
-def generate(api_key, model, system_prompt, messages, temperature=0.7):
+def _is_busy(err):
+    """Temporary problems worth retrying: overloaded (503), rate limit (429), timeouts."""
+    text = str(err).upper()
+    return any(k in text for k in ("503", "UNAVAILABLE", "OVERLOADED", "429", "RESOURCE_EXHAUSTED",
+                                   "500", "INTERNAL", "DEADLINE", "TIMEOUT", "TIMED OUT"))
+
+
+def friendly_error(err):
+    """A short message students can act on, instead of a raw API error."""
+    if isinstance(err, AIBusyError) or _is_busy(err):
+        return "The AI is very busy right now. Wait about a minute and try again."
+    text = str(err)
+    if "API_KEY" in text.upper() or "PERMISSION" in text.upper() or "401" in text or "403" in text:
+        return "The Gemini API key was not accepted. Check GEMINI_API_KEY in .streamlit/secrets.toml."
+    return f"Something went wrong with the AI: {text[:200]}"
+
+
+def generate(api_key, model, system_prompt, messages, temperature=0.7, retries=2, wait=1.5):
     """messages: list of {"role": "user"|"assistant", "content": str}. Returns reply text.
-    If the configured model isn't available, finds one that is and remembers it."""
+    Retries busy models a couple of times, then falls back to other available models,
+    and remembers whichever model worked."""
     global _detected_model
     from google import genai
     from google.genai import types
@@ -55,14 +83,33 @@ def generate(api_key, model, system_prompt, messages, temperature=0.7):
     contents = [types.Content(role="user" if m["role"] == "user" else "model",
                               parts=[types.Part(text=m["content"])]) for m in messages]
     config = types.GenerateContentConfig(system_instruction=system_prompt, temperature=temperature)
-    try:
-        response = client.models.generate_content(model=_detected_model or model, contents=contents, config=config)
-    except Exception as err:
-        if not _is_not_found(err):
-            raise
-        _detected_model = pick_model(client)
-        response = client.models.generate_content(model=_detected_model, contents=contents, config=config)
-    return response.text or "Sorry, I couldn't produce an answer. Please try again."
+
+    tried, queue, listed = [], [_detected_model or model], False
+    last_err = None
+    while queue:
+        name = queue.pop(0)
+        if name in tried:
+            continue
+        tried.append(name)
+        for attempt in range(retries + 1):
+            try:
+                response = client.models.generate_content(model=name, contents=contents, config=config)
+                _detected_model = name
+                return response.text or "Sorry, I couldn't produce an answer. Please try again."
+            except Exception as err:
+                last_err = err
+                if _is_busy(err) and attempt < retries:
+                    time.sleep(wait * (attempt + 1))
+                    continue
+                if not (_is_busy(err) or _is_not_found(err)):
+                    raise
+                break
+        if not listed:  # this model is busy or missing: try other models this key can use
+            listed = True
+            queue += [m for m in usable_models(client) if m not in tried][:3]
+    if last_err is not None and _is_not_found(last_err) and len(tried) == 1:
+        raise last_err
+    raise AIBusyError(f"All models busy: {', '.join(tried)}") from last_err
 
 
 # ---------------- 1. career mentor ----------------
