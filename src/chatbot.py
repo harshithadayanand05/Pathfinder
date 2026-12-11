@@ -25,6 +25,9 @@ class AIBusyError(RuntimeError):
     """Every model we tried was busy or unavailable."""
 
 
+PLAIN_STYLE = ("\n\nStyle: write in plain, direct sentences like a helpful senior student. Do not use emojis, "
+               "and do not start every bullet with a bold label.")
+
 def get_settings(secrets=None):
     """Reads the API key and model from Streamlit secrets or environment variables."""
     secrets = secrets or {}
@@ -103,7 +106,7 @@ def friendly_error(err):
 
 def _config(model, system_prompt, temperature, max_tokens, thinking):
     from google.genai import types
-    kw = dict(system_instruction=system_prompt, temperature=temperature, max_output_tokens=max_tokens)
+    kw = dict(system_instruction=(system_prompt or "") + PLAIN_STYLE, temperature=temperature, max_output_tokens=max_tokens)
     if thinking and model not in _no_thinking_cfg:
         kw["thinking_config"] = types.ThinkingConfig(thinking_level=thinking)
     return types.GenerateContentConfig(**kw)
@@ -230,9 +233,9 @@ def review_resume_stream(api_key, model, domain_name, resume_text):
     prompt = (f"Target domain: {domain_name}\n\nResume text:\n\"\"\"\n{clean_resume_text(resume_text)}\n\"\"\"\n\n"
               "Reply in markdown with these sections:\n"
               "**Fit score:** X/100 for this domain\n"
-              "### ✅ Strengths\n### ❗ Missing skills or keywords for this domain\n"
-              "### ✍️ Improve these lines (quote the line, then a better version)\n"
-              "### 🛠️ One project to add\nKeep it under 300 words.")
+              "### Strengths\n### Missing skills or keywords for this domain\n"
+              "### Improve these lines (quote the line, then a better version)\n"
+              "### One project to add\nKeep it under 300 words.")
     return stream(api_key, model, system, [{"role": "user", "content": prompt}],
                   temperature=0.3, max_tokens=1200)
 
@@ -273,10 +276,10 @@ def outlook_analysis_stream(api_key, model, facts, student, caveat):
     data = "\n\n".join(_fmt_domain_facts(n, f) for n, f in facts)
     prompt = (f"Student: {student}\n\nVerified data:\n{data}\n\nCaveat from the researchers: {caveat}\n\n"
               "Write a career outlook in markdown with these sections:\n"
-              "### 🧭 Career scope\n(jobs, employers, how it grows)\n### 📈 Demand and long-term outlook in India\n### 🤖 AI and automation: what changes, what stays human\n"
-              "### 🧠 Skills to build now to stay in demand\n"
-              + ("### ⚖️ Head to head\n(compare the paths directly)\n" if len(facts) > 1 else "")
-              + "### 🧭 My advice for you\n(2-3 concrete steps for an Indian student, tied to their profile)\n"
+              "### Career scope\n(jobs, employers, how it grows)\n### Demand and long-term outlook in India\n### AI and automation: what changes, what stays human\n"
+              "### Skills to build now to stay in demand\n"
+              + ("### Head to head\n(compare the paths directly)\n" if len(facts) > 1 else "")
+              + "### My advice for you\n(2-3 concrete steps for an Indian student, tied to their profile)\n"
               "Keep it under 350 words.")
     return stream(api_key, model, OUTLOOK_SYSTEM, [{"role": "user", "content": prompt}],
                   temperature=0.4, max_tokens=1400)
@@ -287,7 +290,8 @@ def _grounded(api_key, model, prompt, max_tokens=1200):
     from google.genai import types
     client = _client(api_key)
     config = types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())],
-                                         temperature=0.1, max_output_tokens=max_tokens)
+                                         temperature=0.1, max_output_tokens=max_tokens,
+                                         system_instruction=PLAIN_STYLE.strip())
     first = _detected_model or model
     names = [first] + [m for m in usable_models(client) if m != first][:2]
     last_err = None
@@ -322,7 +326,7 @@ def find_tutorials(api_key, model, domain_name, topic, language="English"):
               f"'{topic}' for a career in {domain_name}. Prefer {language}-language content. "
               "Search the web. Recommend 3 YouTube tutorials or playlists and 2 free courses or official docs "
               "that you actually found in the search results. Do not invent titles, channels or URLs. "
-              "Reply in markdown:\n### ▶️ YouTube\n- **Title**, channel: one line on why it's good\n"
-              "### 📘 Free courses and docs\n- **Title**, provider: one line on why\n"
+              "Reply in markdown:\n### YouTube\n- **Title**, channel: one line on why it's good\n"
+              "### Free courses and docs\n- **Title**, provider: one line on why\n"
               "Keep it under 180 words.")
     return _grounded(api_key, model, prompt, max_tokens=900)

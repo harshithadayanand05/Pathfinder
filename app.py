@@ -11,11 +11,11 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from src import auth, chatbot, gamification, planner, sharecard, storage, ui
+from src import terrain3d, auth, chatbot, gamification, planner, sharecard, storage, ui
 from src.data_loader import load_domains, load_insights, load_questions, load_resources
 from src.scoring import calculate_scores, top_matches
 
-st.set_page_config(page_title="PathFinder", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="PathFinder", page_icon=None, layout="wide")
 storage.init_db()
 ui.inject_css()
 DOMAINS = load_domains()
@@ -25,10 +25,10 @@ IN = INSIGHTS["domains"]
 RESOURCES = load_resources()["domains"]
 STREAMS = ["Engineering", "Science", "Commerce", "Arts / Humanities", "Other"]
 
-DASH, DISC, RES, EXPL = "🏠 Dashboard", "🔍 Discover", "🎯 My Results", "🧰 Explore & Compare"
-OUTLOOK = "📈 Career Outlook"
-ROAD, MENTOR, INTV, CV = "🗺️ Roadmaps", "💬 AI Mentor", "🎤 Interview Practice", "📄 Resume Check"
-ACH, LB, ADMIN = "🏅 Achievements", "🏆 Leaderboard", "📊 College Insights"
+DASH, DISC, RES, EXPL = "Dashboard", "Discover", "My Results", "Explore & Compare"
+OUTLOOK = "Career Outlook"
+ROAD, MENTOR, INTV, CV = "Roadmaps", "AI Mentor", "Interview Practice", "Resume Check"
+ACH, LB, ADMIN = "Achievements", "Leaderboard", "College Insights"
 
 ss = st.session_state
 ss.setdefault("user", None)
@@ -79,7 +79,7 @@ def show_stream(pieces, waiting="Thinking..."):
     """Shows an AI answer word by word as it arrives. Returns the full text, or None on error."""
     start = time.time()
     note = st.empty()
-    note.caption(f"⏳ {waiting}")
+    note.caption(waiting)
 
     def watched():
         first = True
@@ -95,7 +95,7 @@ def show_stream(pieces, waiting="Thinking..."):
         note.empty()
         st.error(chatbot.friendly_error(e))
         return None
-    note.caption(f"⚡ Answered in {time.time() - start:.1f} s")
+    note.caption(f"Answered in {time.time() - start:.1f} s")
     return text if isinstance(text, str) else "".join(map(str, text))
 
 
@@ -106,18 +106,22 @@ def user_top(user, n=3):
 
 # ======================= Login / Sign up =======================
 def auth_page():
-    ui.hero("🧭 PathFinder", "Not sure which domain is right for you? Try it before you choose.", big=True)
+    h1, h2 = st.columns([1, 1.15], vertical_alignment="center")
+    with h1:
+        ui.hero("PathFinder", "Not sure which domain is right for you? Try it before you choose.", big=True)
+    with h2:
+        terrain3d.login_landscape()
     left, right = st.columns([1.1, 1])
     with left:
         st.markdown("### How it works")
         st.markdown(
-            "1. **Take a 10-minute test**: an interest quiz plus real mini tasks from each domain\n"
-            "2. **See your top matches** with reasons, a radar chart and a shareable card\n"
-            "3. **Compare domains** and follow a roadmap with a personal study plan\n"
-            "4. **Practise with AI**: career mentor, mock interviews and resume checks\n"
-            "5. **Stay motivated** with streaks, badges, goals and a leaderboard")
-        st.markdown(f"**{len(DOMAINS)} domains** · **{len(QUESTIONS['tasks'])} mini tasks** · "
-                    "engineering and non-engineering")
+            "1. Take a 10-minute test: a short interest quiz, then small tasks from each domain.\n"
+            "2. See which domains suit you, and why.\n"
+            "3. Compare them, then follow a step-by-step roadmap for the one you pick.\n"
+            "4. Practise interviews, check your resume and ask the mentor questions.\n"
+            "5. Keep going with streaks, goals and a leaderboard with friends.")
+        st.markdown(f"{len(DOMAINS)} domains and {len(QUESTIONS['tasks'])} mini tasks, for engineering "
+                    "and non-engineering students.")
     with right:
         tab_login, tab_signup = st.tabs(["Log in", "Sign up"])
         with tab_login, st.form("login"):
@@ -145,7 +149,7 @@ def auth_page():
 # ======================= Dashboard =======================
 def dashboard(user):
     uname = user["username"]
-    ui.hero(f"Hi {user['display_name']} 👋", "Small steps every day add up. Here's where you are.")
+    ui.hero(f"Hi {user['display_name']}", "Small steps every day add up. Here's where you are.")
     days = storage.active_days(uname)
     done = storage.all_done_steps(uname)
     blist = gamification.badges(uname, DOMAINS)
@@ -153,30 +157,30 @@ def dashboard(user):
     best = top[0] if top else None
 
     c = st.columns(4)
-    ui.stat(c[0], f"🔥 {gamification.current_streak(days)}", "day streak")
+    ui.stat(c[0], f"{gamification.current_streak(days)}", "day streak")
     ui.stat(c[1], sum(len(s) for s in done.values()), "roadmap steps done")
     ui.stat(c[2], f"{sum(b['earned'] for b in blist)}/{len(blist)}", "badges earned")
-    ui.stat(c[3], f"⭐ {gamification.points(uname, DOMAINS)}", "points")
+    ui.stat(c[3], f"{gamification.points(uname, DOMAINS)}", "points")
 
     goal = storage.get_goal(uname)
     if goal:
         left = (goal["target_date"] - date.today()).days
         d = DOMAINS.get(goal["domain"])
         pct = len(done.get(goal["domain"], set())) / len(d["roadmap"]) if d else 0
-        st.markdown(f'<div class="card"><h3>🎯 My goal: {html.escape(goal["text"])}</h3>'
-                    f'<div class="muted">{"⏳ " + str(left) + " days left" if left >= 0 else "⌛ Deadline passed: set a new date"}'
-                    f'{" · " + d["icon"] + " " + short(goal["domain"]) + f" roadmap {pct:.0%} done" if d else ""}</div></div>',
+        st.markdown(f'<div class="card"><h3>My goal: {html.escape(goal["text"])}</h3>'
+                    f'<div class="muted">{"" + str(left) + " days left" if left >= 0 else "Deadline passed: set a new date"}'
+                    f'{". " + short(goal["domain"]) + f" roadmap {pct:.0%} done" if d else ""}</div></div>',
                     unsafe_allow_html=True)
 
     st.markdown("### What next?")
     a, b, c3 = st.columns(3)
     if not best:
-        a.button("🔍 Take the discovery test", on_click=go_to, args=(DISC,), width="stretch", type="primary")
+        a.button("Take the discovery test", on_click=go_to, args=(DISC,), width="stretch", type="primary")
     else:
-        a.button(f"🗺️ Continue {short(best)} roadmap", on_click=go_to, args=(ROAD, best),
+        a.button(f"Continue {short(best)} roadmap", on_click=go_to, args=(ROAD, best),
                  width="stretch", type="primary")
-    b.button("🎤 Practise an interview", on_click=go_to, args=(INTV,), width="stretch")
-    c3.button("📄 Check my resume", on_click=go_to, args=(CV,), width="stretch")
+    b.button("Practise an interview", on_click=go_to, args=(INTV,), width="stretch")
+    c3.button("Check my resume", on_click=go_to, args=(CV,), width="stretch")
 
     st.markdown("### Explore domains")
     cols = st.columns(2)
@@ -194,7 +198,7 @@ def shuffled(task_index, options):
 
 
 def discover(user):
-    ui.hero("🔍 Discover your domain", "Answer honestly. Enjoyment matters as much as getting it right.")
+    ui.hero("Discover your domain", "Answer honestly. Enjoyment matters as much as getting it right.")
     mode = st.radio("Test length", ["Quick (1 task per domain, ~8 min)", "Full (2 tasks per domain, ~15 min)"],
                     horizontal=True)
     tasks = list(enumerate(QUESTIONS["tasks"]))
@@ -206,27 +210,27 @@ def discover(user):
         tasks = [rng.choice(v) for v in picked.values()]
 
     with st.form("discover_form"):
-        st.subheader("Part 1 · Interest quiz")
+        st.subheader("Part 1: Interest quiz")
         interest_answers = []
         for qi, q in enumerate(QUESTIONS["interest_questions"]):
             texts = [o["text"] for o in q["options"]]
             choice = st.radio(f"**{qi + 1}. {q['question']}**", texts, index=None, key=f"q{qi}")
             interest_answers.append(texts.index(choice) if choice else None)
 
-        st.subheader("Part 2 · Try real mini tasks")
+        st.subheader("Part 2: Try real mini tasks")
         chosen = {}
         for n, (i, t) in enumerate(tasks, start=1):
             with st.container(border=True):
-                st.markdown(f"**Task {n} · {t['title']}**")
+                st.markdown(f"**Task {n}: {t['title']}**")
                 st.markdown(t["prompt"])
                 order = shuffled(i, t["options"])
                 display = [t["options"][k] for k in order]
                 pick = st.radio("Your answer", display, index=None, key=f"t{i}")
                 rating = st.select_slider("How much did you enjoy this task?", options=[1, 2, 3, 4, 5], value=3,
-                                          format_func=lambda v: ["😴", "🙁", "😐", "🙂", "🤩"][v - 1], key=f"e{i}")
+                                          format_func=lambda v: ["Not at all", "A little", "It was okay", "Liked it", "Loved it"][v - 1], key=f"e{i}")
                 chosen[i] = (order[display.index(pick)] if pick else None, rating)
 
-        submitted = st.form_submit_button("See my results 🚀", type="primary", width="stretch")
+        submitted = st.form_submit_button("See my results", type="primary", width="stretch")
 
     if submitted:
         if None in interest_answers:
@@ -242,52 +246,55 @@ def discover(user):
         storage.log_activity(user["username"], "test")
         st.balloons()
         st.success("Done! Your results are ready.")
-        st.button("🎯 See my results", on_click=go_to, args=(RES,), type="primary")
+        st.button("See my results", on_click=go_to, args=(RES,), type="primary")
         with st.expander("Task answers explained"):
             for i, t in tasks:
                 ok = chosen[i][0] == t["answer"]
-                st.write(f"{'✅' if ok else '❌'} **{t['title']}**: {t['explain']}")
+                st.write(f"{'Right' if ok else 'Missed'}: **{t['title']}**, {t['explain']}")
 
 
 # ======================= Results =======================
 def my_results(user):
-    ui.hero("🎯 Your best matches", "Based on your interests, your task performance and what you enjoyed.")
+    ui.hero("Your best matches", "Based on your interests, your task performance and what you enjoyed.")
     results, top = user_top(user)
     if not results:
         st.info("No results yet. Take the discovery test first.")
-        st.button("🔍 Take the test", on_click=go_to, args=(DISC,), type="primary")
+        st.button("Take the test", on_click=go_to, args=(DISC,), type="primary")
         return
+    st.markdown("#### Your match landscape")
+    terrain3d.match_landscape(DOMAINS, results, top)
+    st.caption("Each mountain is a domain; the taller it is, the better it suits you. Drag to turn it.")
     left, right = st.columns([1.1, 1])
     with left:
         for rank, d_id in enumerate(top, start=1):
             ui.match_card(rank, DOMAINS[d_id], results[d_id]["score"], results[d_id]["reasons"])
             st.button(f"Start the {short(d_id)} roadmap →", key=f"go_{d_id}", on_click=go_to, args=(ROAD, d_id))
-        st.button(f"🎓 Free courses and YouTube for {short(top[0])}", key="go_learn",
+        st.button(f"Free courses and YouTube for {short(top[0])}", key="go_learn",
                   on_click=go_to, args=(ROAD, top[0]), width="stretch")
-        st.button("📈 Compare scope, demand and AI risk", key="go_outlook",
+        st.button("Compare scope, demand and AI risk", key="go_outlook",
                   on_click=go_to, args=(OUTLOOK,), width="stretch")
     with right:
         st.markdown("#### Your match across all domains")
         st.plotly_chart(ui.radar_chart(DOMAINS, results), width="stretch")
         st.caption("Score = 40% interest quiz + 30% tasks correct + 30% enjoyment.")
 
-        st.markdown("#### 📤 Share your result")
+        st.markdown("#### Share your result")
         card = sharecard.make_card(user["display_name"],
                                    [(short(d), results[d]["score"], DOMAINS[d]["color"]) for d in top])
         st.image(card, width=260)
-        st.download_button("⬇️ Download result card (PNG)", card, file_name="my_pathfinder_result.png",
+        st.download_button("Download result card (PNG)", card, file_name="my_pathfinder_result.png",
                            mime="image/png", width="stretch")
 
-    st.markdown("### 🚫 Probably not for you (for now)")
+    st.markdown("### Probably not for you (for now)")
     st.caption("Your lowest matches. Skipping these saves you time; you can always retake the test later.")
     bottom = sorted(results, key=lambda d: results[d]["score"])[:3]
     cols = st.columns(3)
     for col, d_id in zip(cols, bottom):
-        col.markdown(f'<div class="card"><h3>{DOMAINS[d_id]["icon"]} {short(d_id)}</h3>'
+        col.markdown(f'<div class="card"><h3>{short(d_id)}</h3>'
                      f'<div class="muted">{results[d_id]["score"]:.0f}% match</div></div>', unsafe_allow_html=True)
 
     history = storage.result_history(user["username"])
-    st.markdown("### 📈 How your matches changed")
+    st.markdown("### How your matches changed")
     if len(history) < 2:
         st.info("Retake the test after a few weeks of learning to see how your interests change.")
     else:
@@ -295,20 +302,20 @@ def my_results(user):
         df = pd.DataFrame([{short(d): s[d]["score"] for d in latest_top} for _, s in history],
                           index=[f"Test {i} ({c[:10]})" for i, (c, _) in enumerate(history, start=1)])
         st.line_chart(df)
-    st.button("🔁 Retake the test", on_click=go_to, args=(DISC,))
+    st.button("Retake the test", on_click=go_to, args=(DISC,))
 
 
 # ======================= Explore & Compare =======================
 def explore(user):
-    ui.hero("🧰 Explore & Compare", "See how domains differ before you commit.")
+    ui.hero("Explore & Compare", "See how domains differ before you commit.")
     ids = list(DOMAINS)
     _, top = user_top(user)
     picked = st.multiselect("Pick 2-4 domains to compare", ids, default=top or ids[:3], max_selections=4,
-                            format_func=lambda k: f"{DOMAINS[k]['icon']} {short(k)}")
+                            format_func=lambda k: f"{short(k)}")
     if not picked:
         return
     st.plotly_chart(ui.compare_chart(DOMAINS, picked), width="stretch")
-    st.button("📈 See scope, demand and AI risk for these paths", key="explore_outlook",
+    st.button("See scope, demand and AI risk for these paths", key="explore_outlook",
               on_click=go_to, args=(OUTLOOK,))
 
     rows = {short(d): {
@@ -323,7 +330,7 @@ def explore(user):
     st.dataframe(pd.DataFrame(rows), width="stretch")
 
     st.markdown("### Projects and certifications")
-    tabs = st.tabs([f"{DOMAINS[d]['icon']} {short(d)}" for d in picked])
+    tabs = st.tabs([f"{short(d)}" for d in picked])
     for tab, d in zip(tabs, picked):
         with tab:
             ui.projects_and_certs(DOMAINS[d])
@@ -356,26 +363,26 @@ def _pick_cards(kind, picked):
     cols = st.columns(len(picked))
     for col, d in zip(cols, picked):
         t = _level(kind, d)
-        col.markdown(f'<div class="tiercard {t["id"]}"><div class="ticon">{t["icon"]}</div>'
-                     f'<b>{DOMAINS[d]["icon"]} {html.escape(short(d))}</b><div class="tlabel">{t["label"]}</div>'
+        col.markdown(f'<div class="tiercard {t["id"]}">'
+                     f'<b>{html.escape(short(d))}</b><div class="tlabel">{t["label"]}</div>'
                      f'<div class="tmean">{html.escape(t["meaning"])}</div></div>', unsafe_allow_html=True)
 
 
 def career_outlook(user):
-    ui.hero("📈 Career Outlook", "Career scope, hiring demand in India, AI risk and future skills for each "
+    ui.hero("Career Outlook", "Career scope, hiring demand in India, AI risk and future skills for each "
                                   "path. Demand and AI figures link to their sources.")
     ids = list(DOMAINS)
     results, top = user_top(user)
     picked = st.multiselect("Paths to focus on (2-4)", ids, default=top or ["sde", "data", "security"],
-                            max_selections=4, format_func=lambda k: f"{DOMAINS[k]['icon']} {short(k)}",
+                            max_selections=4, format_func=lambda k: f"{short(k)}",
                             key="outlook_pick")
     if not picked:
         st.info("Pick at least one path to see its outlook.")
         return
-    st.caption("Your picks are highlighted in gold.")
+    st.caption("Your picks are underlined in gold.")
     meta = INSIGHTS["meta"]
     t_pay, t_grow, t_ai, t_skill, t_side, t_coach = st.tabs(
-        ["🧭 Scope", "📈 Demand in India", "🤖 AI & automation", "🧠 Future skills", "⚖️ Side by side", "✨ AI analysis"])
+        ["Scope", "Demand in India", "AI & automation", "Future skills", "Side by side", "AI analysis"])
 
     with t_pay:
         st.markdown("#### Where each path can take you")
@@ -384,15 +391,15 @@ def career_outlook(user):
             sc = IN[d]["scope"]
             lv = _level("demand", d)
             with st.container(border=True):
-                st.markdown(f"### {DOMAINS[d]['icon']} {DOMAINS[d]['name']}")
-                st.markdown(f'<span class="pathchip picked">{lv["icon"]} {lv["label"]} in India</span>',
+                st.markdown(f"### {DOMAINS[d]['name']}")
+                st.markdown(f'<span class="level-tag">{lv["label"]} in India</span>',
                             unsafe_allow_html=True)
                 c1, c2 = st.columns(2)
-                c1.markdown("**🎯 Jobs you can start with**\n" + "\n".join(f"- {r}" for r in sc["roles"]))
-                c2.markdown("**🏢 Who hires in India**\n" + "\n".join(f"- {r}" for r in sc["employers"]))
-                st.markdown("**🪜 How the career grows**")
+                c1.markdown("**Jobs you can start with**\n" + "\n".join(f"- {r}" for r in sc["roles"]))
+                c2.markdown("**Who hires in India**\n" + "\n".join(f"- {r}" for r in sc["employers"]))
+                st.markdown("**How the career grows**")
                 st.markdown(ui.ladder(sc["ladder"]), unsafe_allow_html=True)
-                st.markdown("**🔀 Other doors it opens:** " + "; ".join(sc["also"]) + ".")
+                st.markdown("**Other doors it opens:** " + "; ".join(sc["also"]) + ".")
         st.caption(INSIGHTS["meta"]["scope_note"])
 
     with t_grow:
@@ -417,16 +424,16 @@ def career_outlook(user):
                                    f"({meta['ai_score_range']['max_occupation']}) across "
                                    f"{meta['ai_score_range']['occupations']} occupations. "
                                    "Demand: Indian hiring reports (see the Demand tab)."))
-        st.info("ℹ️ " + meta["ai_caveat"])
+        st.info(meta["ai_caveat"])
         for d in picked:
             f = IN[d]
-            st.markdown(f"##### {DOMAINS[d]['icon']} {DOMAINS[d]['name']}: AI score {f['ai_score']:.2f}, "
+            st.markdown(f"##### {DOMAINS[d]['name']}: AI score {f['ai_score']:.2f}, "
                         f"higher than {f['ai_percentile']}% of jobs")
             c1, c2 = st.columns(2)
-            c1.markdown('<div class="taskcol ai"><h4>🤖 Work AI already helps with most</h4><ul>'
+            c1.markdown('<div class="taskcol ai"><h4>Work AI already helps with most</h4><ul>'
                         + "".join(f"<li>{html.escape(t)}</li>" for t in f["ai_strong"]) + "</ul></div>",
                         unsafe_allow_html=True)
-            c2.markdown('<div class="taskcol human"><h4>🧑 Work where people still lead</h4><ul>'
+            c2.markdown('<div class="taskcol human"><h4>Work where people still lead</h4><ul>'
                         + "".join(f"<li>{html.escape(t)}</li>" for t in f["human_edge"]) + "</ul></div>",
                         unsafe_allow_html=True)
             if f["proxy_note"]:
@@ -445,7 +452,7 @@ def career_outlook(user):
         for d in picked:
             f = IN[d]
             with st.container(border=True):
-                st.markdown(f"**{DOMAINS[d]['icon']} {DOMAINS[d]['name']}**")
+                st.markdown(f"**{DOMAINS[d]['name']}**")
                 st.markdown("Growing skills that fit this path: " + ui.chips(f["future_skills"]), unsafe_allow_html=True)
                 st.markdown("Skills on your roadmap: " + ui.chips(DOMAINS[d]["skills"]), unsafe_allow_html=True)
                 st.markdown("Hardest for AI to do in this job, so worth getting good at: "
@@ -456,12 +463,12 @@ def career_outlook(user):
         rows = {}
         for d in picked:
             f = IN[d]
-            rows[f"{DOMAINS[d]['icon']} {short(d)}"] = {
+            rows[f"{short(d)}"] = {
                 "Your match": f"{results[d]['score']:.0f}%" if d in results else "Take the test",
                 "Starting jobs": ", ".join(f["scope"]["roles"]),
                 "Who hires": ", ".join(f["scope"]["employers"][:3]),
                 "Grows into": f["scope"]["ladder"][-1],
-                "Hiring demand in India": f'{_level("demand", d)["icon"]} {_level("demand", d)["label"]}',
+                "Hiring demand in India": f'{_level("demand", d)["label"]}',
                 "AI overlap score": f"{f['ai_score']:.2f} (above {f['ai_percentile']}% of jobs)",
                 "Work where people still lead": "; ".join(f["human_edge"][:2]),
                 "Skills to grow": ", ".join(f["future_skills"]),
@@ -484,7 +491,7 @@ def career_outlook(user):
                    + (f"Their goal: {goal['text']} (by {goal['target_date']}). " if goal else ""))
         key_ = tuple(picked)
         saved = ss.setdefault("outlook_ai", {})
-        if st.button("✨ Analyse these paths for me", type="primary", key="outlook_ai_btn"):
+        if st.button("Analyse these paths for me", type="primary", key="outlook_ai_btn"):
             key, model = ai_or_warning()
             if key:
                 facts = [(DOMAINS[d]["name"], {**IN[d],
@@ -497,7 +504,7 @@ def career_outlook(user):
         elif key_ in saved:
             st.markdown(saved[key_])
         if key_ in saved:
-            st.download_button("⬇️ Download this analysis", saved[key_], file_name="career_outlook.md")
+            st.download_button("Download this analysis", saved[key_], file_name="career_outlook.md")
             st.caption("AI can make mistakes. Check the findings against the sources in the other tabs.")
 
 
@@ -506,27 +513,27 @@ def roadmaps(user):
     uname = user["username"]
     ids = list(DOMAINS)
     d_id = st.selectbox("Choose a domain", ids, index=ids.index(ss.roadmap_domain),
-                        format_func=lambda k: f"{DOMAINS[k]['icon']} {DOMAINS[k]['name']}")
+                        format_func=lambda k: f"{DOMAINS[k]['name']}")
     ss.roadmap_domain = d_id
     d = DOMAINS[d_id]
-    ui.hero(f"{d['icon']} {d['name']} roadmap", d["about"])
+    ui.hero(f"{d['name']} roadmap", d["about"])
     st.markdown(f"**Key skills:** {ui.chips(d['skills'])}", unsafe_allow_html=True)
 
     done = storage.done_steps(uname, d_id)
     steps = d["roadmap"]
     st.progress(len(done) / len(steps), text=f"{len(done)} of {len(steps)} steps done")
     if len(done) == len(steps):
-        st.success("🏆 You finished this roadmap! Time to build projects and apply.")
+        st.success("You finished this roadmap! Time to build projects and apply.")
 
     tab_steps, tab_learn, tab_plan, tab_goal, tab_proj = st.tabs(
-        ["✅ Steps", "🎓 Free resources", "📅 Study planner", "🎯 My goal", "🛠️ Projects & certs"])
+        ["Steps", "Free resources", "Study planner", "My goal", "Projects & certs"])
     with tab_steps:
         for i, s in enumerate(steps):
             with st.container(border=True):
                 c1, c2 = st.columns([5, 1])
-                checked = c1.checkbox(f"**Step {i + 1}:** {s['step']}  ·  _~{s.get('hours', 20)} h_",
+                checked = c1.checkbox(f"**Step {i + 1}:** {s['step']} _(about {s.get('hours', 20)} hours)_",
                                       value=i in done, key=f"{d_id}_{i}")
-                c2.link_button("📚 Learn", s["resource"], width="stretch")
+                c2.link_button("Learn", s["resource"], width="stretch")
                 if checked != (i in done):
                     storage.set_step(uname, d_id, i, checked)
                     if checked:
@@ -542,7 +549,7 @@ def roadmaps(user):
         if not rows:
             st.success("Nothing left to plan. You've done every step!")
         else:
-            st.markdown(f"#### 🏁 You can finish by **{finish.strftime('%d %B %Y')}**  "
+            st.markdown(f"#### You can finish by **{finish.strftime('%d %B %Y')}**  "
                         f"({(finish - date.today()).days} days)")
             st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
             goal = storage.get_goal(uname)
@@ -580,14 +587,14 @@ def free_resources(user, d_id, steps, done):
                "for optional certificates.")
     left, right = st.columns(2)
     with left:
-        st.markdown("##### 📘 Free courses")
+        st.markdown("##### Free courses")
         ui.resource_list(res.get("courses", []), "course")
     with right:
-        st.markdown("##### ▶️ YouTube")
+        st.markdown("##### YouTube")
         ui.resource_list(res.get("youtube", []), "youtube")
 
     st.divider()
-    st.markdown("#### 🔎 Find tutorials for one step")
+    st.markdown("#### Find tutorials for one step")
     st.markdown("Pick a step of your roadmap. Gemini searches the web for current free YouTube tutorials and "
                 "courses, and lists the pages it found.")
     todo = [i for i in range(len(steps)) if i not in done] or list(range(len(steps)))
@@ -596,7 +603,7 @@ def free_resources(user, d_id, steps, done):
     lang = c2.selectbox("Language", ["English", "Hindi", "Tamil", "Telugu", "Kannada"], key="tut_lang")
     cache = ss.setdefault("tutorials", {})
     cache_key = (d_id, i, lang)
-    if st.button("🔎 Find tutorials", key=f"tut_btn_{d_id}"):
+    if st.button("Find tutorials", key=f"tut_btn_{d_id}"):
         key, model = ai_or_warning()
         if key:
             start = time.time()
@@ -607,7 +614,7 @@ def free_resources(user, d_id, steps, done):
                 except Exception as e:
                     st.error(chatbot.friendly_error(e))
             if cache_key in cache:
-                st.caption(f"⚡ Found in {time.time() - start:.1f} s")
+                st.caption(f"Found in {time.time() - start:.1f} s")
     if cache_key in cache:
         text, sources = cache[cache_key]
         with st.container(border=True):
@@ -621,7 +628,7 @@ def free_resources(user, d_id, steps, done):
 
 # ======================= AI Mentor =======================
 def ai_mentor(user):
-    ui.hero("💬 AI Career Mentor", "Ask anything about domains, skills, projects or placements.")
+    ui.hero("AI Career Mentor", "Ask anything about domains, skills, projects or placements.")
     key, model = ai_or_warning()
     if not key:
         return
@@ -640,28 +647,28 @@ def ai_mentor(user):
                 st.rerun()
 
     for m in ss.chat:
-        with st.chat_message(m["role"], avatar="🧑‍🎓" if m["role"] == "user" else "🧭"):
+        with st.chat_message(m["role"]):
             st.markdown(m["content"])
 
     question = st.chat_input("Type your question...") or ss.pop("pending_question", None)
     if question:
-        with st.chat_message("user", avatar="🧑‍🎓"):
+        with st.chat_message("user"):
             st.markdown(question)
-        with st.chat_message("assistant", avatar="🧭"):
+        with st.chat_message("assistant"):
             answer = show_stream(chatbot.ask_stream(key, model, system, ss.chat, question))
         if answer is None:
             return
         ss.chat += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
         storage.log_activity(user["username"], "chat")
 
-    if ss.chat and st.button("🗑️ Clear chat"):
+    if ss.chat and st.button("Clear chat"):
         ss.chat = []
         st.rerun()
 
 
 # ======================= Interview Practice =======================
 def interview(user):
-    ui.hero("🎤 Interview Practice", "Answer real interview questions and get instant AI feedback.")
+    ui.hero("Interview Practice", "Answer real interview questions and get instant AI feedback.")
     key, model = ai_or_warning()
     if not key:
         return
@@ -669,12 +676,12 @@ def interview(user):
     ids = list(DOMAINS)
     a, b = st.columns(2)
     d_id = a.selectbox("Domain", ids, index=ids.index(top[0]) if top else 0,
-                       format_func=lambda k: f"{DOMAINS[k]['icon']} {short(k)}")
+                       format_func=lambda k: f"{short(k)}")
     level = b.radio("Level", ["Easy", "Medium", "Hard"], horizontal=True)
     ss.setdefault("iv", {"asked": [], "question": None, "feedback": None, "domain": None})
     iv = ss.iv
 
-    if st.button("🎲 New question", type="primary"):
+    if st.button("New question", type="primary"):
         with st.spinner("Picking a question..."):
             try:
                 q = chatbot.interview_question(key, model, DOMAINS[d_id]["name"], level, iv["asked"][-8:])
@@ -688,9 +695,9 @@ def interview(user):
         st.info("Click **New question** to start. Tip: answer as you would speak in a real interview.")
         return
     with st.container(border=True):
-        st.markdown(f"#### ❓ {iv['question']}")
+        st.markdown(f"#### {iv['question']}")
     answer = st.text_area("Your answer", key="iv_answer", height=160)
-    if st.button("✅ Get feedback", disabled=not answer.strip()):
+    if st.button("Get feedback", disabled=not answer.strip()):
         with st.container(border=True):
             feedback = show_stream(chatbot.grade_answer_stream(key, model, DOMAINS[iv["domain"] or d_id]["name"],
                                                                iv["question"], answer), "Reviewing your answer...")
@@ -706,17 +713,17 @@ def interview(user):
 
 # ======================= Resume Check =======================
 def resume_check(user):
-    ui.hero("📄 Resume Check", "Upload your resume and see how well it fits your chosen domain.")
+    ui.hero("Resume Check", "Upload your resume and see how well it fits your chosen domain.")
     key, model = ai_or_warning()
     if not key:
         return
     _, top = user_top(user)
     ids = list(DOMAINS)
     d_id = st.selectbox("Target domain", ids, index=ids.index(top[0]) if top else 0,
-                        format_func=lambda k: f"{DOMAINS[k]['icon']} {DOMAINS[k]['name']}")
+                        format_func=lambda k: f"{DOMAINS[k]['name']}")
     file = st.file_uploader("Upload your resume (PDF)", type=["pdf"])
     st.caption("Your resume is only sent to the AI for this review. It is not saved.")
-    if file and st.button("🔎 Review my resume", type="primary"):
+    if file and st.button("Review my resume", type="primary"):
         try:
             from pypdf import PdfReader
             text = "\n".join((p.extract_text() or "") for p in PdfReader(file).pages)
@@ -730,7 +737,7 @@ def resume_check(user):
         cache = ss.setdefault("resume_cache", {})
         if cache_key in cache:  # same resume + same domain: show the earlier review instantly
             ss.last_review = cache[cache_key]
-            st.caption("⚡ Same resume as before, so here's your earlier review.")
+            st.caption("Same resume as before, so here's your earlier review.")
         else:
             with st.container(border=True):
                 review = show_stream(chatbot.review_resume_stream(key, model, DOMAINS[d_id]["name"], text),
@@ -748,13 +755,13 @@ def resume_check(user):
 # ======================= Achievements =======================
 def achievements(user):
     uname = user["username"]
-    ui.hero("🏅 Achievements", "Keep your streak alive by being active every day.")
+    ui.hero("Achievements", "Keep your streak alive by being active every day.")
     days = storage.active_days(uname)
     c = st.columns(4)
-    ui.stat(c[0], f"🔥 {gamification.current_streak(days)}", "current streak")
-    ui.stat(c[1], f"⭐ {gamification.longest_streak(days)}", "longest streak")
-    ui.stat(c[2], f"📅 {len(days)}", "active days")
-    ui.stat(c[3], f"🏆 {gamification.points(uname, DOMAINS)}", "points")
+    ui.stat(c[0], f"{gamification.current_streak(days)}", "current streak")
+    ui.stat(c[1], f"{gamification.longest_streak(days)}", "longest streak")
+    ui.stat(c[2], f"{len(days)}", "active days")
+    ui.stat(c[3], f"{gamification.points(uname, DOMAINS)}", "points")
 
     st.markdown("### Badges")
     blist = gamification.badges(uname, DOMAINS)
@@ -774,14 +781,14 @@ def achievements(user):
             d = DOMAINS[d_id]
             pct = len(done[d_id]) / len(d["roadmap"])
             col.markdown(f'<div class="card" style="display:flex;gap:1rem;align-items:center">{ui.ring_progress(pct, d["color"])}'
-                         f'<div><h3>{d["icon"]} {html.escape(short(d_id))}</h3><div class="muted">'
+                         f'<div><h3>{html.escape(short(d_id))}</h3><div class="muted">'
                          f'{len(done[d_id])} of {len(d["roadmap"])} steps</div></div></div>', unsafe_allow_html=True)
-    st.caption("Points: 10 per roadmap step · 20 per test (up to 3) · 5 per active day · 15 per badge")
+    st.caption("You get 10 points per roadmap step, 20 per test (up to 3), 5 per active day and 15 per badge.")
 
 
 # ======================= Leaderboard =======================
 def leaderboard(user):
-    ui.hero("🏆 Leaderboard", "Learn every day, climb the board.")
+    ui.hero("Leaderboard", "Learn every day, climb the board.")
     users = storage.all_users()
     mine = (user.get("college") or "").strip().lower()
     scope = st.radio("Show", ["Everyone", "My college"], horizontal=True, disabled=not mine,
@@ -793,22 +800,22 @@ def leaderboard(user):
         _, t = user_top(u, 1)
         rows.append({"Name": u["display_name"].split()[0], "College": u.get("college") or "-",
                      "Top domain": short(t[0]) if t else "-",
-                     "Streak 🔥": gamification.current_streak(storage.active_days(u["username"])),
-                     "Points ⭐": gamification.points(u["username"], DOMAINS),
+                     "Streak": gamification.current_streak(storage.active_days(u["username"])),
+                     "Points": gamification.points(u["username"], DOMAINS),
                      "_me": u["username"] == user["username"]})
-    rows.sort(key=lambda r: r["Points ⭐"], reverse=True)
+    rows.sort(key=lambda r: r["Points"], reverse=True)
     for i, r in enumerate(rows, start=1):
-        r["Rank"] = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, str(i))
+        r["Rank"] = str(i)
         if r["_me"]:
-            st.success(f"You are #{i} of {len(rows)} with {r['Points ⭐']} points.")
+            st.success(f"You are #{i} of {len(rows)} with {r['Points']} points.")
     df = pd.DataFrame(rows[:50]).drop(columns="_me")
-    st.dataframe(df[["Rank", "Name", "College", "Top domain", "Streak 🔥", "Points ⭐"]],
+    st.dataframe(df[["Rank", "Name", "College", "Top domain", "Streak", "Points"]],
                  hide_index=True, width="stretch")
 
 
 # ======================= College Insights (admin) =======================
 def college_insights(user):
-    ui.hero("📊 College Insights", "For placement officers: what domains are students choosing?")
+    ui.hero("College Insights", "For placement officers: what domains are students choosing?")
     users = storage.all_users()
     colleges = sorted({u["college"] for u in users if u.get("college")})
     pick = st.selectbox("College", ["All colleges"] + colleges)
@@ -843,7 +850,7 @@ def college_insights(user):
         st.bar_chart(df["Stream"].value_counts(), horizontal=True)
     st.markdown("#### All students")
     st.dataframe(df, hide_index=True, width="stretch")
-    st.download_button("⬇️ Download as CSV", df.to_csv(index=False), file_name="pathfinder_students.csv",
+    st.download_button("Download as CSV", df.to_csv(index=False), file_name="pathfinder_students.csv",
                        mime="text/csv")
 
 
@@ -859,10 +866,10 @@ else:
     if ss.nav not in pages:
         ss.nav = DASH
     with st.sidebar:
-        st.markdown("## 🧭 PathFinder")
+        st.markdown("## PathFinder")
         streak = gamification.current_streak(storage.active_days(user['username']))
         st.markdown(f'<div class="side-meta">{html.escape(user["display_name"])}, {html.escape(user.get("stream") or "")}<br>'
-                    f'<b>🔥 {streak}-day streak</b> &nbsp; <b>⭐ {gamification.points(user["username"], DOMAINS)} pts</b></div>',
+                    f'<b>{streak}-day streak</b> &nbsp; <b>{gamification.points(user["username"], DOMAINS)} pts</b></div>',
                     unsafe_allow_html=True)
         st.write("")
         st.radio("Go to", list(pages), key="nav", label_visibility="collapsed")
