@@ -138,6 +138,14 @@ def active_days(username):
     return {date.fromisoformat(r[0]) for r in rows}
 
 
+def activity_by_day(username):
+    """{date: number of things done that day}, for the activity calendar."""
+    with _connect() as con:
+        rows = con.execute("SELECT day, SUM(count) FROM activity WHERE username = ? GROUP BY day",
+                           (username,)).fetchall()
+    return {date.fromisoformat(d): n for d, n in rows}
+
+
 def activity_total(username, kind):
     with _connect() as con:
         row = con.execute("SELECT COALESCE(SUM(count), 0) FROM activity WHERE username = ? AND kind = ?",

@@ -11,7 +11,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from src import terrain3d, auth, chatbot, gamification, planner, sharecard, storage, ui
+from src import icons, terrain3d, auth, chatbot, gamification, planner, sharecard, storage, ui
 from src.data_loader import load_domains, load_insights, load_questions, load_resources
 from src.scoring import calculate_scores, top_matches
 
@@ -156,11 +156,11 @@ def dashboard(user):
     results, top = user_top(user, 1)
     best = top[0] if top else None
 
-    c = st.columns(4)
-    ui.stat(c[0], f"{gamification.current_streak(days)}", "day streak")
-    ui.stat(c[1], sum(len(s) for s in done.values()), "roadmap steps done")
-    ui.stat(c[2], f"{sum(b['earned'] for b in blist)}/{len(blist)}", "badges earned")
-    ui.stat(c[3], f"{gamification.points(uname, DOMAINS)}", "points")
+    ui.streak_panel(gamification.streak_status(days))
+    c = st.columns(3)
+    ui.stat(c[0], sum(len(s) for s in done.values()), "roadmap steps done", "flag")
+    ui.stat(c[1], f"{sum(b['earned'] for b in blist)}/{len(blist)}", "badges earned", "award")
+    ui.stat(c[2], f"{gamification.points(uname, DOMAINS)}", "points", "star")
 
     goal = storage.get_goal(uname)
     if goal:
@@ -184,9 +184,9 @@ def dashboard(user):
 
     st.markdown("### Explore domains")
     cols = st.columns(2)
-    for i, d in enumerate(DOMAINS.values()):
+    for i, (d_id, d) in enumerate(DOMAINS.items()):
         with cols[i % 2]:
-            ui.domain_card(d)
+            ui.domain_card(d, d_id)
 
 
 # ======================= Discover =======================
@@ -267,7 +267,7 @@ def my_results(user):
     left, right = st.columns([1.1, 1])
     with left:
         for rank, d_id in enumerate(top, start=1):
-            ui.match_card(rank, DOMAINS[d_id], results[d_id]["score"], results[d_id]["reasons"])
+            ui.match_card(rank, DOMAINS[d_id], results[d_id]["score"], results[d_id]["reasons"], d_id)
             st.button(f"Start the {short(d_id)} roadmap →", key=f"go_{d_id}", on_click=go_to, args=(ROAD, d_id))
         st.button(f"Free courses and YouTube for {short(top[0])}", key="go_learn",
                   on_click=go_to, args=(ROAD, top[0]), width="stretch")
@@ -391,15 +391,19 @@ def career_outlook(user):
             sc = IN[d]["scope"]
             lv = _level("demand", d)
             with st.container(border=True):
-                st.markdown(f"### {DOMAINS[d]['name']}")
+                st.markdown(f"### {ui.domain_icon(d, DOMAINS[d]['color'], 20)}{DOMAINS[d]['name']}",
+                            unsafe_allow_html=True)
                 st.markdown(f'<span class="level-tag">{lv["label"]} in India</span>',
                             unsafe_allow_html=True)
                 c1, c2 = st.columns(2)
-                c1.markdown("**Jobs you can start with**\n" + "\n".join(f"- {r}" for r in sc["roles"]))
-                c2.markdown("**Who hires in India**\n" + "\n".join(f"- {r}" for r in sc["employers"]))
-                st.markdown("**How the career grows**")
+                c1.markdown(f'<h4>{icons.icon("briefcase")}Jobs you can start with</h4>', unsafe_allow_html=True)
+                c1.markdown("\n".join(f"- {r}" for r in sc["roles"]))
+                c2.markdown(f'<h4>{icons.icon("building-2")}Who hires in India</h4>', unsafe_allow_html=True)
+                c2.markdown("\n".join(f"- {r}" for r in sc["employers"]))
+                st.markdown(f'<h4>{icons.icon("trending-up")}How the career grows</h4>', unsafe_allow_html=True)
                 st.markdown(ui.ladder(sc["ladder"]), unsafe_allow_html=True)
-                st.markdown("**Other doors it opens:** " + "; ".join(sc["also"]) + ".")
+                st.markdown(f'<h4>{icons.icon("door-open")}Other doors it opens</h4>', unsafe_allow_html=True)
+                st.markdown("; ".join(sc["also"]) + ".")
         st.caption(INSIGHTS["meta"]["scope_note"])
 
     with t_grow:
@@ -757,11 +761,13 @@ def achievements(user):
     uname = user["username"]
     ui.hero("Achievements", "Keep your streak alive by being active every day.")
     days = storage.active_days(uname)
-    c = st.columns(4)
-    ui.stat(c[0], f"{gamification.current_streak(days)}", "current streak")
-    ui.stat(c[1], f"{gamification.longest_streak(days)}", "longest streak")
-    ui.stat(c[2], f"{len(days)}", "active days")
-    ui.stat(c[3], f"{gamification.points(uname, DOMAINS)}", "points")
+    ui.streak_panel(gamification.streak_status(days))
+    c = st.columns(3)
+    ui.stat(c[0], f"{gamification.longest_streak(days)}", "longest streak", "zap", hot=True)
+    ui.stat(c[1], f"{len(days)}", "active days", "calendar-check")
+    ui.stat(c[2], f"{gamification.points(uname, DOMAINS)}", "points", "star")
+    st.markdown("### Your activity")
+    ui.activity_calendar(storage.activity_by_day(uname), date.today(), weeks=52)
 
     st.markdown("### Badges")
     blist = gamification.badges(uname, DOMAINS)
@@ -832,11 +838,11 @@ def college_insights(user):
                      "Active days": len(storage.active_days(u["username"]))})
     df = pd.DataFrame(rows)
     c = st.columns(4)
-    ui.stat(c[0], len(df), "students")
-    ui.stat(c[1], int(df["Took test"].sum()) if len(df) else 0, "took the test")
-    ui.stat(c[2], f"{df['Roadmap steps done'].mean():.1f}" if len(df) else 0, "avg steps done")
+    ui.stat(c[0], len(df), "students", "user")
+    ui.stat(c[1], int(df["Took test"].sum()) if len(df) else 0, "took the test", "circle-check")
+    ui.stat(c[2], f"{df['Roadmap steps done'].mean():.1f}" if len(df) else 0, "avg steps done", "flag")
     week = sum(1 for u in users if any(d >= date.today() - timedelta(days=7) for d in storage.active_days(u["username"])))
-    ui.stat(c[3], week, "active this week")
+    ui.stat(c[3], week, "active this week", "calendar-check")
     if not len(df):
         st.info("No students yet.")
         return
@@ -869,10 +875,15 @@ else:
         st.markdown("## PathFinder")
         streak = gamification.current_streak(storage.active_days(user['username']))
         st.markdown(f'<div class="side-meta">{html.escape(user["display_name"])}, {html.escape(user.get("stream") or "")}<br>'
-                    f'<b>{streak}-day streak</b> &nbsp; <b>{gamification.points(user["username"], DOMAINS)} pts</b></div>',
+                    f'<span class="flame">{icons.icon("flame", 16)}</span><b>{streak}-day streak</b> &nbsp; '
+                    f'{icons.icon("star", 16)}<b>{gamification.points(user["username"], DOMAINS)} pts</b></div>',
                     unsafe_allow_html=True)
+        if streak >= 2 and not ss.get("streak_toast"):
+            ss.streak_toast = True
+            st.toast(f"{streak}-day streak. Keep it going today.", icon=":material/local_fire_department:")
         st.write("")
         st.radio("Go to", list(pages), key="nav", label_visibility="collapsed")
+        ui.nav_icons(list(pages))
         st.divider()
         if st.button("Log out", width="stretch"):
             for k in ["user", "chat", "iv"]:

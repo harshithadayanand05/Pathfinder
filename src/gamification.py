@@ -26,7 +26,7 @@ def longest_streak(days):
 
 
 def badges(username, domains):
-    """Returns a list of dicts: icon, name, how (to earn), earned (bool)."""
+    """Returns a list of dicts: icon (name in src/icons.py), name, how (to earn), earned (bool)."""
     days = storage.active_days(username)
     streak = longest_streak(days)
     done = storage.all_done_steps(username)
@@ -39,18 +39,18 @@ def badges(username, domains):
     goal = storage.get_goal(username)
 
     rules = [
-        ("🧭", "Explorer", "Take the discovery test", tests >= 1),
-        ("🔁", "Second Look", "Take the test 2 times", tests >= 2),
-        ("👣", "First Step", "Complete 1 roadmap step", total_steps >= 1),
-        ("🏃", "On the Move", "Complete 5 roadmap steps", total_steps >= 5),
-        ("🚀", "Unstoppable", "Complete 15 roadmap steps", total_steps >= 15),
-        ("🏆", "Roadmap Master", "Finish a whole roadmap", len(finished) >= 1),
-        ("🔥", "3-Day Streak", "Be active 3 days in a row", streak >= 3),
-        ("⚡", "7-Day Streak", "Be active 7 days in a row", streak >= 7),
-        ("💬", "Curious Mind", "Ask the AI mentor 3 questions", chats >= 3),
-        ("🎤", "Interview Ready", "Get feedback on 5 interview answers", interviews >= 5),
-        ("📄", "Resume Polished", "Get your resume reviewed", resumes >= 1),
-        ("🎯", "Goal Setter", "Set a career goal with a date", goal is not None),
+        ("compass", "Explorer", "Take the discovery test", tests >= 1),
+        ("rotate-ccw", "Second Look", "Take the test 2 times", tests >= 2),
+        ("footprints", "First Step", "Complete 1 roadmap step", total_steps >= 1),
+        ("activity", "On the Move", "Complete 5 roadmap steps", total_steps >= 5),
+        ("rocket", "Unstoppable", "Complete 15 roadmap steps", total_steps >= 15),
+        ("flag", "Roadmap Master", "Finish a whole roadmap", len(finished) >= 1),
+        ("flame", "3-Day Streak", "Be active 3 days in a row", streak >= 3),
+        ("zap", "7-Day Streak", "Be active 7 days in a row", streak >= 7),
+        ("message-circle", "Curious Mind", "Ask the AI mentor 3 questions", chats >= 3),
+        ("mic", "Interview Ready", "Get feedback on 5 interview answers", interviews >= 5),
+        ("file-check", "Resume Polished", "Get your resume reviewed", resumes >= 1),
+        ("target", "Goal Setter", "Set a career goal with a date", goal is not None),
     ]
     return [{"icon": i, "name": n, "how": h, "earned": e} for i, n, h, e in rules]
 
@@ -62,3 +62,18 @@ def points(username, domains):
     days = len(storage.active_days(username))
     earned = sum(b["earned"] for b in badges(username, domains))
     return 10 * steps + 20 * tests + 5 * days + 15 * earned
+
+
+MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365]
+
+
+def streak_status(days, today=None):
+    """Everything the streak panel shows: current and best streak, whether today counts yet,
+    the next milestone, and this week's active days (Monday first)."""
+    today = today or date.today()
+    cur = current_streak(days, today)
+    nxt = next((m for m in MILESTONES if m > cur), cur + 100)
+    monday = today - timedelta(days=today.weekday())
+    week = [(monday + timedelta(days=i), (monday + timedelta(days=i)) in days) for i in range(7)]
+    return dict(current=cur, best=longest_streak(days), today_done=today in days, next=nxt,
+                to_next=nxt - cur, week=week, today=today)

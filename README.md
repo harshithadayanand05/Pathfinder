@@ -6,6 +6,7 @@ each domain, then it recommends the best-matching domains, gives a roadmap, an A
 and keeps them going with streaks and badges. Built for **all streams**, not only engineering.
 
 ## Features
+- **Streaks and icons**: a streak panel with this week's days, your next milestone and a year-long activity calendar; icons on every page, badge and domain. Icons are from [Lucide](https://lucide.dev) (ISC licence, see `LICENSE-lucide.txt`), stored in `src/icons.py` so nothing loads from the internet.
 - **3D match landscape**: your results as a 3D contour map. Each domain is a mountain whose height is your match score; drag to turn it. A 3D trail map greets you on the login page. Drawn with plain WebGL (no extra packages), still for users who turn on reduced motion.
 - **Free resources** (Roadmaps tab): hand-picked, link-checked free courses and YouTube channels for every domain (`data/learning_resources.json`), plus a live tutorial finder for any roadmap step in English, Hindi, Tamil, Telugu or Kannada that lists the pages it found
 - **Career Outlook**: career scope (starting jobs, who hires, growth path), hiring demand in India, AI and automation risk, future skill demand, side-by-side comparison and a personal AI analysis, all from cited data

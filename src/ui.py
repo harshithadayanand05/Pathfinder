@@ -11,8 +11,18 @@ import math
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.icons import data_uri, icon
+
 PINE, MIST, MARIGOLD, TEAL, SKY = "#14322B", "#F3F6F5", "#F2A541", "#2E7D6B", "#5AA9E6"
 INK, GREY, LINE = "#1C2925", "#5E6E69", "#E1E7E4"
+
+DOMAIN_ICONS = {"sde": "code-xml", "aiml": "brain", "data": "chart-column", "cloud": "cloud", "security": "shield-check",
+                "mobile": "smartphone", "design": "palette", "testing": "bug", "business": "briefcase",
+                "marketing": "megaphone", "finance": "landmark"}
+PAGE_ICONS = {"Dashboard": "layout-dashboard", "Discover": "compass", "My Results": "target",
+              "Explore & Compare": "columns-3", "Career Outlook": "trending-up", "Roadmaps": "map",
+              "AI Mentor": "message-circle", "Interview Practice": "mic", "Resume Check": "file-text",
+              "Achievements": "award", "Leaderboard": "trophy", "College Insights": "building-2"}
 
 
 CSS = f"""
@@ -141,6 +151,59 @@ section[data-testid="stSidebar"] .stButton button {{background: transparent; bor
 .level-tag {{display: inline-block; font-size: .85rem; font-weight: 600; color: {INK}; padding: .1rem .5rem;
   border: 1px solid #C9D3CF; border-radius: 3px; margin-bottom: .6rem;}}
 
+/* icons */
+.ico {{display: inline-block; vertical-align: -0.18em; flex-shrink: 0;}}
+h3 .ico, h4 .ico {{margin-right: .4rem; color: {TEAL};}}
+.dicon {{display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 6px; margin-right: .55rem;
+  vertical-align: middle; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, white);}}
+.stat .num {{display: flex; align-items: center; gap: .45rem;}}
+.stat .num .ico {{color: {TEAL};}}
+.stat.hot .num .ico {{color: #E2711D;}}
+.side-meta .ico {{vertical-align: -0.2em; margin-right: .2rem;}}
+.side-meta .flame {{color: {MARIGOLD};}}
+.badge .bicon {{width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: .5rem;
+  color: {TEAL}; background: #E3F1EC;}}
+.badge.locked .bicon {{color: #9AA8A3; background: #E6EBE9;}}
+.res .kind {{display: flex; align-items: center; gap: .3rem;}}
+
+/* streak panel */
+.streak {{display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center; border: 1px solid {LINE};
+  border-radius: 6px; padding: 1.1rem 1.3rem; margin-bottom: 1rem;}}
+.streak .big {{display: flex; align-items: center; gap: .6rem;}}
+.streak .flamebox {{width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center;
+  background: #FFF1DF; color: #E2711D;}}
+.streak.cold .flamebox {{background: {MIST}; color: #9AA8A3;}}
+.streak .n {{font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;}}
+.streak .n small {{display: block; font-size: .85rem; font-weight: 600; color: {GREY}; margin-top: .2rem;}}
+.streak .msg {{font-weight: 600; margin-bottom: .55rem;}}
+.streak .msg.warn {{color: #A4560C;}}
+.week {{display: flex; gap: .55rem; margin-bottom: .6rem;}}
+.week .day {{text-align: center; font-size: .72rem; color: {GREY};}}
+.week .dot {{width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: .2rem;
+  border: 1.5px solid {LINE}; color: #fff;}}
+.week .dot.on {{background: {TEAL}; border-color: {TEAL};}}
+.week .dot.today {{border: 2px solid {MARIGOLD};}}
+.week .dot.future {{border-style: dashed; opacity: .55;}}
+.milestone {{font-size: .85rem; color: {GREY};}}
+.milestone .bar {{height: 5px; background: {MIST}; margin-top: .3rem; max-width: 320px;}}
+.milestone .bar div {{height: 5px; background: {MARIGOLD};}}
+@media (max-width: 640px) {{ .streak {{grid-template-columns: 1fr;}} }}
+
+/* activity calendar */
+.cal {{display: inline-block; max-width: 100%; overflow-x: auto; padding-bottom: .3rem;}}
+.cal-grid {{display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); gap: 3px; width: max-content;}}
+.cal i {{display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #EBEFED;}}
+.cal i.l1 {{background: #BFE0D5;}} .cal i.l2 {{background: #7DBFA9;}}
+.cal i.l3 {{background: {TEAL};}} .cal i.l4 {{background: {PINE};}}
+.cal i.blank {{background: transparent;}}
+.cal-months {{display: grid; grid-auto-flow: column; grid-auto-columns: 15px; font-size: .7rem; color: {GREY};
+  margin-bottom: 4px; width: max-content; height: 1rem;}}
+.cal-months span {{white-space: nowrap; overflow: visible;}}
+.cal-foot {{display: flex; justify-content: space-between; font-size: .75rem; color: {GREY}; margin-top: .5rem;
+  gap: 1.5rem; flex-wrap: wrap;}}
+.cal-foot .legend {{display: flex; align-items: center; gap: 3px;}}
+.cal-foot .legend i {{width: 10px; height: 10px;}}
+
 @media (prefers-reduced-motion: reduce) {{ * {{transition: none !important; animation: none !important;}} }}
 @media (max-width: 640px) {{ .match {{grid-template-columns: 1.8rem 1fr;}} .match .score {{grid-column: 2;}} }}
 </style>
@@ -160,20 +223,24 @@ def chips(items):
     return "".join(f'<span class="chip">{html.escape(i)}</span>' for i in items)
 
 
-def domain_card(d):
+def domain_icon(d_id, color, size=18):
+    return f'<span class="dicon" style="--accent:{color}">{icon(DOMAIN_ICONS.get(d_id, "compass"), size)}</span>'
+
+
+def domain_card(d, d_id=None):
     st.markdown(
-        f'<div class="card" style="--accent:{d["color"]}"><h3><span class="swatch"></span>{html.escape(d["name"])}</h3>'
+        f'<div class="card" style="--accent:{d["color"]}"><h3>{domain_icon(d_id, d["color"])}{html.escape(d["name"])}</h3>'
         f'<div class="muted">{html.escape(d["about"])}</div>'
         f'<div style="margin-top:.45rem">{chips(d["skills"])}</div></div>',
         unsafe_allow_html=True)
 
 
-def match_card(rank, d, score, reasons):
+def match_card(rank, d, score, reasons, d_id=None):
     reasons_html = "".join(f"<li>{html.escape(r)}</li>" for r in reasons) or "<li>Balanced match across quiz and tasks.</li>"
     st.markdown(
         f'<div class="card" style="--accent:{d["color"]}"><div class="match">'
         f'<div class="rank">{rank}</div>'
-        f'<div><h3>{html.escape(d["name"])}</h3>'
+        f'<div><h3>{domain_icon(d_id, d["color"])}{html.escape(d["name"])}</h3>'
         f'<div class="match-bar"><div style="width:{max(3, min(score, 100)):.0f}%"></div></div>'
         f'<ul>{reasons_html}</ul>'
         f'<div class="muted"><b>A day in this job:</b> {html.escape(d["day_in_life"])}</div></div>'
@@ -181,14 +248,16 @@ def match_card(rank, d, score, reasons):
         unsafe_allow_html=True)
 
 
-def stat(col, num, label):
-    col.markdown(f'<div class="stat"><div class="num">{num}</div><div class="lbl">{html.escape(label)}</div></div>',
-                 unsafe_allow_html=True)
+def stat(col, num, label, ico=None, hot=False):
+    i = icon(ico, 22) if ico else ""
+    col.markdown(f'<div class="stat{' hot' if hot else ''}"><div class="num">{i}<span>{num}</span></div>'
+                 f'<div class="lbl">{html.escape(label)}</div></div>', unsafe_allow_html=True)
 
 
 def badge_tile(col, b):
     cls = "badge card" + ("" if b["earned"] else " locked")
-    col.markdown(f'<div class="{cls}"><div class="state">{"Earned" if b["earned"] else "Not yet"}</div>'
+    ico = icon(b["icon"] if b["earned"] else "lock", 20)
+    col.markdown(f'<div class="{cls}"><div class="bicon">{ico}</div><div class="state">{"Earned" if b["earned"] else "Locked"}</div>'
                  f'<h3>{html.escape(b["name"])}</h3><div class="how">{html.escape(b["how"])}</div></div>',
                  unsafe_allow_html=True)
 
@@ -303,7 +372,7 @@ def source_note(text):
 
 def resource_list(items, kind):
     """Cards for hand-picked learning resources: title (link), who made it, why it's good."""
-    label = "Video" if kind == "youtube" else "Course"
+    label = (icon("play", 14) + "Video") if kind == "youtube" else (icon("book-open", 14) + "Course")
     for r in items:
         st.markdown(
             f'<div class="res"><div class="kind">{label}</div><a href="{html.escape(r["url"])}" target="_blank" '
@@ -331,3 +400,75 @@ def level_board(domains, insights, levels, field, highlight=()):
                     f'<b>{t["label"]}</b><span class="tmean">{html.escape(t["meaning"])}</span></div>'
                     f'<div class="tierpaths">{chips_html}</div></div>')
     st.markdown('<div class="tierboard">' + "".join(rows) + "</div>", unsafe_allow_html=True)
+
+
+def nav_icons(pages):
+    """Puts an icon before each sidebar menu item (Streamlit's radio has no HTML of its own to hold one)."""
+    rules = []
+    for i, name in enumerate(pages, start=1):
+        ico = PAGE_ICONS.get(name)
+        if not ico:
+            continue
+        rules.append(f'section[data-testid="stSidebar"] [role="radiogroup"] > :nth-child({i}) p::before '
+                     f'{{-webkit-mask-image: {data_uri(ico)}; mask-image: {data_uri(ico)};}}')
+    st.markdown("<style>"
+                'section[data-testid="stSidebar"] [data-testid="stRadioOption"] p {display: flex; align-items: center; gap: .6rem;}'
+                'section[data-testid="stSidebar"] [data-testid="stRadioOption"] p::before {content: ""; width: 17px; height: 17px;'
+                ' flex-shrink: 0; background-color: currentColor; -webkit-mask-size: contain; mask-size: contain;'
+                ' -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; opacity: .85;}'
+                + "".join(rules) + "</style>", unsafe_allow_html=True)
+
+
+def streak_panel(st_info):
+    """Big flame + number, a message about today, the next milestone and this week as dots."""
+    cur, nxt = st_info["current"], st_info["next"]
+    if st_info["today_done"]:
+        msg, cls = "You've been active today. Your streak is safe.", ""
+    elif cur:
+        msg, cls = f"Do one thing today to keep your {cur}-day streak going.", " warn"
+    else:
+        msg, cls = "Do one thing today to start a streak.", ""
+    prev = max((m for m in [0] + [3, 7, 14, 30, 50, 100, 200, 365] if m <= cur), default=0)
+    pct = 0 if nxt == prev else (cur - prev) / (nxt - prev) * 100
+    days = ""
+    for d, on in st_info["week"]:
+        state = "on" if on else ("future" if d > st_info["today"] else "")
+        state += " today" if d == st_info["today"] else ""
+        days += (f'<div class="day"><div class="dot {state}">{icon("check", 14, stroke=3) if on else ""}</div>'
+                 f'{d.strftime("%a")[:2]}</div>')
+    st.markdown(
+        f'<div class="streak{"" if cur else " cold"}"><div class="big"><div class="flamebox">{icon("flame", 30)}</div>'
+        f'<div class="n">{cur}<small>day streak</small></div></div>'
+        f'<div><div class="msg{cls}">{msg}</div><div class="week">{days}</div>'
+        f'<div class="milestone">{st_info["to_next"]} more day{"s" if st_info["to_next"] != 1 else ""} to a {nxt}-day streak. '
+        f'Best so far: {st_info["best"]} days.<div class="bar"><div style="width:{pct:.0f}%"></div></div></div>'
+        f'</div></div>', unsafe_allow_html=True)
+
+
+def activity_calendar(counts, today, weeks=20):
+    """A GitHub-style grid: one square per day, darker = more done that day."""
+    from datetime import timedelta
+    start = today - timedelta(days=today.weekday()) - timedelta(weeks=weeks - 1)
+    cells, months, last_month = [], [], None
+    for w in range(weeks):
+        monday = start + timedelta(weeks=w)
+        # label a month above its first full week, if there's room before the next label
+        show = monday.month != last_month and (w == 0 and monday.day <= 7 or w > 0) and w <= weeks - 3
+        months.append(f"<span>{monday.strftime('%b') if show else ''}</span>")
+        last_month = monday.month
+        for k in range(7):
+            d = monday + timedelta(days=k)
+            if d > today:
+                cells.append('<i class="blank"></i>')
+                continue
+            n = counts.get(d, 0)
+            lvl = 0 if n == 0 else 1 if n == 1 else 2 if n <= 3 else 3 if n <= 6 else 4
+            tip = f"{n} thing{'s' if n != 1 else ''} done on {d.strftime('%d %b')}"
+            cells.append(f'<i class="l{lvl}" title="{tip}"></i>')
+    active = sum(1 for d in counts if d >= start)
+    legend = "".join(f'<i class="l{i}"></i>' for i in range(5))
+    st.markdown(f'<div class="cal"><div class="cal-months">{"".join(months)}</div>'
+                f'<div class="cal-grid" role="img" aria-label="Activity over the last {weeks} weeks: active on {active} days">'
+                f'{"".join(cells)}</div>'
+                f'<div class="cal-foot"><span>Active on {active} days in the last {weeks} weeks</span>'
+                f'<span class="legend">Less&nbsp;{legend}&nbsp;More</span></div></div>', unsafe_allow_html=True)
