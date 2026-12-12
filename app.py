@@ -109,6 +109,9 @@ def auth_page():
     h1, h2 = st.columns([1, 1.15], vertical_alignment="center")
     with h1:
         ui.hero("PathFinder", "Not sure which domain is right for you? Try it before you choose.", big=True)
+        ui.feature_row([("compass", f"{len(DOMAINS)} career domains", "Engineering and non-engineering"),
+                        ("target", f"{len(QUESTIONS['tasks'])} hands-on tasks", "Try the work before you choose"),
+                        ("message-circle", "AI mentor", "Interview practice and resume checks")])
     with h2:
         terrain3d.login_landscape()
     left, right = st.columns([1.1, 1])
@@ -120,8 +123,6 @@ def auth_page():
             "3. Compare them, then follow a step-by-step roadmap for the one you pick.\n"
             "4. Practise interviews, check your resume and ask the mentor questions.\n"
             "5. Keep going with streaks, goals and a leaderboard with friends.")
-        st.markdown(f"{len(DOMAINS)} domains and {len(QUESTIONS['tasks'])} mini tasks, for engineering "
-                    "and non-engineering students.")
     with right:
         tab_login, tab_signup = st.tabs(["Log in", "Sign up"])
         with tab_login, st.form("login"):

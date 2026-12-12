@@ -5,6 +5,7 @@ square-ish corners. Colour carries meaning only: marigold = your next action or 
 and data, each path's own colour = that path in charts. The 3D contour landscape (src/terrain3d.py) is the
 app's signature: on the login page and as the student's match landscape.
 """
+import base64
 import html
 import math
 
@@ -25,11 +26,36 @@ PAGE_ICONS = {"Dashboard": "layout-dashboard", "Discover": "compass", "My Result
               "Achievements": "award", "Leaderboard": "trophy", "College Insights": "building-2"}
 
 
+def _contours(color, opacity, rings_at, w=1400, h=900):
+    """Wobbly closed contour lines around a few hill centres, as an SVG data URI."""
+    paths = []
+    for cx, cy, n, seed in rings_at:
+        for i in range(1, n + 1):
+            pts = []
+            for k in range(0, 360, 10):
+                a = math.radians(k)
+                wob = 1 + 0.14 * math.sin(3 * a + seed + i * 0.35) + 0.08 * math.sin(5 * a - seed * 1.7)
+                pts.append((cx + 46 * i * wob * math.cos(a), cy + 30 * i * wob * math.sin(a)))
+            d = "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in pts) + "Z"
+            paths.append(f'<path d="{d}"/>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice">'
+           f'<g fill="none" stroke="{color}" stroke-opacity="{opacity}" stroke-width="1.1">{"".join(paths)}</g></svg>')
+    return "url(data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode() + ")"
+
+
+BG_MAIN = _contours(TEAL, 0.11, [(1250, 150, 12, 0.6), (120, 780, 10, 2.1)])
+BG_SIDE = _contours("#FFFFFF", 0.07, [(220, 700, 9, 1.2), (60, 120, 5, 3.0)], 300, 900)
+
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap');
 
-.stApp {{background: #FFFFFF;}}
+.stApp {{background:
+  {BG_MAIN} center / cover fixed no-repeat,
+  radial-gradient(900px 520px at 95% -8%, rgba(46,125,107,.17), transparent 65%),
+  radial-gradient(760px 520px at -6% 104%, rgba(242,165,65,.14), transparent 62%),
+  linear-gradient(180deg, #F6FAF9 0%, #EDF3F1 100%) fixed;}}
+.stApp > header {{background: transparent;}}
 .block-container {{padding-top: 2.6rem; max-width: 1080px;}}
 .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button,
 [data-testid="stMarkdownContainer"] {{font-family: 'Public Sans', system-ui, sans-serif; color: {INK};}}
@@ -48,7 +74,7 @@ a {{color: {TEAL};}}
 .hero.big p {{font-size: 1.2rem; max-width: 30ch;}}
 
 /* ---------- sidebar ---------- */
-section[data-testid="stSidebar"] {{background: {PINE};}}
+section[data-testid="stSidebar"] {{background: {PINE} {BG_SIDE} bottom / cover no-repeat;}}
 section[data-testid="stSidebar"] * {{color: #D7E3DE;}}
 section[data-testid="stSidebar"] h2 {{color: #FFFFFF; font-size: 1.35rem; font-weight: 800;}}
 section[data-testid="stSidebar"] [role="radiogroup"] {{gap: .1rem;}}
@@ -95,7 +121,7 @@ section[data-testid="stSidebar"] .stButton button {{background: transparent; bor
   margin-right: .45rem; vertical-align: .05rem;}}
 
 /* stats */
-.stat {{border-top: 2px solid {INK}; padding: .6rem 0 .2rem; margin-bottom: .9rem;}}
+.stat {{background: rgba(255,255,255,.85); border-top: 2px solid {INK}; padding: .6rem 0 .2rem; margin-bottom: .9rem;}}
 .stat .num {{font-weight: 800; font-size: 1.9rem; color: {INK}; line-height: 1.1; font-variant-numeric: tabular-nums;}}
 .stat .lbl {{color: {GREY}; font-size: .88rem;}}
 
@@ -167,7 +193,7 @@ h3 .ico, h4 .ico {{margin-right: .4rem; color: {TEAL};}}
 .res .kind {{display: flex; align-items: center; gap: .3rem;}}
 
 /* streak panel */
-.streak {{display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center; border: 1px solid {LINE};
+.streak {{background: #FFFFFF; display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center; border: 1px solid {LINE};
   border-radius: 6px; padding: 1.1rem 1.3rem; margin-bottom: 1rem;}}
 .streak .big {{display: flex; align-items: center; gap: .6rem;}}
 .streak .flamebox {{width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center;
@@ -203,6 +229,92 @@ h3 .ico, h4 .ico {{margin-right: .4rem; color: {TEAL};}}
   gap: 1.5rem; flex-wrap: wrap;}}
 .cal-foot .legend {{display: flex; align-items: center; gap: 3px;}}
 .cal-foot .legend i {{width: 10px; height: 10px;}}
+
+/* =========================== premium layer =========================== */
+:root {{ --shadow-s: 0 1px 2px rgba(20,50,43,.06), 0 2px 8px -2px rgba(20,50,43,.08);
+         --shadow-m: 0 2px 4px rgba(20,50,43,.05), 0 14px 30px -14px rgba(20,50,43,.28); --r: 16px; }}
+.block-container {{max-width: 1120px; padding-top: 4.2rem; padding-bottom: 4rem;}}
+.stApp h2 {{font-size: 1.6rem;}}
+.stApp h3 {{font-size: 1.28rem; letter-spacing: -0.015em;}}
+
+/* page banner */
+.stApp .hero {{position: relative; overflow: hidden; border: none; border-radius: 20px; padding: 1.7rem 2rem 1.8rem;
+  margin-bottom: 1.8rem; color: #fff; box-shadow: var(--shadow-m);
+  background: {BG_SIDE} right center / cover no-repeat, linear-gradient(120deg, {PINE} 0%, #1D4D41 55%, #2A7766 100%);}}
+.stApp .hero h1 {{color: #FFFFFF; font-size: 2rem; margin-bottom: .35rem;}}
+.stApp .hero p {{color: #CFE3DC; font-size: 1.02rem;}}
+.stApp .hero.big {{background: none; box-shadow: none; padding: 0; overflow: visible; color: inherit; margin-bottom: .6rem;}}
+.stApp .hero.big h1 {{font-size: clamp(3rem, 6.5vw, 4.9rem); line-height: 1.02;
+  background: linear-gradient(115deg, {PINE} 10%, {TEAL} 90%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;}}
+.stApp .hero.big p {{color: {GREY}; font-size: 1.2rem; max-width: 28ch;}}
+
+/* landing highlights */
+.feats {{display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1.2rem 0 .4rem;}}
+.feat {{background: rgba(255,255,255,.9); border: 1px solid {LINE}; border-radius: 14px; padding: .85rem .95rem;
+  box-shadow: var(--shadow-s);}}
+.feat .fi {{width: 2rem; height: 2rem; border-radius: 9px; display: grid; place-items: center; margin-bottom: .5rem;
+  color: #fff; background: linear-gradient(135deg, {TEAL}, {PINE});}}
+.feat b {{display: block; font-size: .95rem; line-height: 1.25;}}
+.feat span {{display: block; margin-top: .2rem; font-size: .82rem; line-height: 1.35; color: {GREY};}}
+@media (max-width: 760px) {{ .feats {{grid-template-columns: 1fr;}} }}
+
+/* surfaces */
+.card {{border-radius: var(--r); border: 1px solid rgba(20,50,43,.08); box-shadow: var(--shadow-s); padding: 1.15rem 1.3rem;
+  transition: box-shadow .2s, transform .2s;}}
+.card:hover {{box-shadow: var(--shadow-m);}}
+.stApp [data-testid="stForm"], .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {{
+  border-radius: var(--r);}}
+.stApp [data-testid="stForm"] {{background: #fff; border: 1px solid rgba(20,50,43,.08); box-shadow: var(--shadow-m); padding: 1.2rem;}}
+.stApp [data-testid="stVerticalBlockBorderWrapper"][class*="st-emotion"] {{border-radius: var(--r);}}
+.stApp [data-testid="stExpander"] details {{border-radius: 14px; background: #fff; border: 1px solid rgba(20,50,43,.08);
+  box-shadow: var(--shadow-s);}}
+.stApp [data-testid="stDataFrame"] {{border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-s);
+  border: 1px solid rgba(20,50,43,.08);}}
+.stApp [data-testid="stPlotlyChart"] {{background: #fff; border-radius: var(--r); padding: .6rem .4rem 0;
+  border: 1px solid rgba(20,50,43,.08); box-shadow: var(--shadow-s);}}
+.stApp [data-testid="stAlert"] {{border-radius: 14px;}}
+.stApp [data-testid="stChatMessage"] {{background: #fff; border-radius: 14px; border: 1px solid rgba(20,50,43,.08);
+  box-shadow: var(--shadow-s);}}
+
+/* stats and streak become cards */
+.stat {{background: #fff; border: 1px solid rgba(20,50,43,.08); border-top: 1px solid rgba(20,50,43,.08); border-radius: var(--r);
+  padding: .95rem 1.1rem .85rem; box-shadow: var(--shadow-s);}}
+.stat .num {{font-size: 2rem;}}
+.streak {{border-radius: 18px; border: 1px solid rgba(20,50,43,.08); box-shadow: var(--shadow-m); padding: 1.3rem 1.5rem;
+  background: linear-gradient(135deg, #fff 55%, #FFF6EA);}}
+.match-bar, .match-bar div, .milestone .bar, .milestone .bar div {{border-radius: 999px;}}
+.chip {{border-radius: 999px; padding: .12rem .62rem; background: #EAF2EF; color: {PINE}; font-weight: 500;}}
+.tierboard, .tierrow {{border-color: rgba(20,50,43,.1);}}
+.level-tag {{border-radius: 999px; background: #EAF2EF; border-color: transparent; color: {PINE};}}
+.res {{background: #fff; border: 1px solid rgba(20,50,43,.08); border-radius: 14px; padding: .8rem 1rem; margin-bottom: .6rem;
+  box-shadow: var(--shadow-s);}}
+.badge.locked {{border-style: dashed; border-color: #CBD6D2; background: rgba(255,255,255,.6); box-shadow: none;}}
+
+/* buttons and inputs */
+.stApp [data-testid="stBaseButton-primary"], .stApp [data-testid="stBaseButton-primaryFormSubmit"] {{
+  border-radius: 12px; background: linear-gradient(135deg, #F7B455, #EE9B2E); box-shadow: 0 6px 16px -6px rgba(238,155,46,.7);
+  transition: transform .15s, box-shadow .15s;}}
+.stApp [data-testid="stBaseButton-primary"]:hover, .stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover {{
+  background: linear-gradient(135deg, #F7B455, #EE9B2E); transform: translateY(-1px); box-shadow: 0 10px 20px -8px rgba(238,155,46,.8);}}
+.block-container [data-testid="stBaseButton-secondary"], .block-container [data-testid="stBaseLinkButton-secondary"],
+.block-container [data-testid="stDownloadButton"] button {{border-radius: 12px; box-shadow: var(--shadow-s); border-color: rgba(20,50,43,.15);}}
+.block-container [data-testid="stBaseButton-secondary"]:hover {{border-color: {TEAL}; color: {PINE}; background: #F4FAF8;}}
+.stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp [data-baseweb="select"] > div,
+.stApp [data-baseweb="textarea"] {{border-radius: 10px;}}
+.stApp [data-baseweb="input"]:focus-within, .stApp [data-baseweb="select"] > div:focus-within {{box-shadow: 0 0 0 3px rgba(46,125,107,.22);}}
+.stApp [data-baseweb="tab-list"] {{gap: .4rem; border-bottom: 1px solid rgba(20,50,43,.1);}}
+.stApp [data-baseweb="tab"] {{border-radius: 10px 10px 0 0; padding: .55rem .9rem; font-weight: 600;}}
+.stApp [data-baseweb="tab-highlight"] {{background: {TEAL}; height: 3px; border-radius: 3px;}}
+
+/* sidebar */
+section[data-testid="stSidebar"] {{background: {BG_SIDE} bottom / cover no-repeat,
+  linear-gradient(190deg, #1B4A3E 0%, {PINE} 45%, #0F2722 100%); box-shadow: 4px 0 24px -12px rgba(20,50,43,.5);}}
+section[data-testid="stSidebar"] [data-testid="stRadioOption"] {{border-radius: 10px; padding: .48rem .65rem; transition: background .15s;}}
+section[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {{
+  background: linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); box-shadow: inset 3px 0 0 {MARIGOLD};}}
+section[data-testid="stSidebar"] .stButton button {{border-radius: 10px;}}
+.side-meta {{background: rgba(255,255,255,.07); border-radius: 12px; padding: .65rem .8rem; margin-bottom: .8rem;}}
 
 @media (prefers-reduced-motion: reduce) {{ * {{transition: none !important; animation: none !important;}} }}
 @media (max-width: 640px) {{ .match {{grid-template-columns: 1.8rem 1fr;}} .match .score {{grid-column: 2;}} }}
@@ -263,7 +375,7 @@ def badge_tile(col, b):
 
 
 # ---------------- charts ----------------
-FONT = dict(family="Figtree, sans-serif", color=PINE, size=13)
+FONT = dict(family="Public Sans, sans-serif", color=INK, size=13)
 
 
 def radar_chart(domains, results):
@@ -325,7 +437,8 @@ def ring_progress(pct, color=TEAL):
 def _base_layout(fig, height, **kw):
     kw.setdefault("margin", dict(l=10, r=30, t=10, b=40))
     fig.update_layout(height=height, font=FONT, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
-                      showlegend=False, **kw)
+                      showlegend=False, hoverlabel=dict(bgcolor=PINE, font=dict(color="#FFFFFF", family="Public Sans, sans-serif", size=13),
+                                                        bordercolor=PINE), **kw)
     return fig
 
 
@@ -472,3 +585,10 @@ def activity_calendar(counts, today, weeks=20):
                 f'{"".join(cells)}</div>'
                 f'<div class="cal-foot"><span>Active on {active} days in the last {weeks} weeks</span>'
                 f'<span class="legend">Less&nbsp;{legend}&nbsp;More</span></div></div>', unsafe_allow_html=True)
+
+
+def feature_row(items):
+    """Three short highlights under the landing hero: (icon, title, detail)."""
+    st.markdown('<div class="feats">' + "".join(
+        f'<div class="feat"><div class="fi">{icon(i, 17)}</div><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div>'
+        for i, t, d in items) + "</div>", unsafe_allow_html=True)
